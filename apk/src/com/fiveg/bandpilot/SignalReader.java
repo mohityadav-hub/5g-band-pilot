@@ -93,10 +93,16 @@ final class SignalReader {
                                     best.put("rat", "5G NR");
                                     best.put("rsrp", rsrp);
                                     best.put("sinr", validSinr(nr.getSsSinr()) ? nr.getSsSinr() : JSONObject.NULL);
-                                    best.put("bandLabel", "5G NR");
-                                    best.put("bandKey", "");
-                                    best.put("bw", "—");
-                                    best.put("pci", JSONObject.NULL);
+                                    // AllCellInfo can be transiently empty on weak NR; recover
+                                    // band/ARFCN/PCI/BW from ServiceState's registered NR identity.
+                                    JSONObject idObj = serviceNrIdentity(tm);
+                                    best.put("bandLabel", idObj.optString("bandLabel", "5G NR"));
+                                    best.put("bandKey", idObj.optString("bandKey", ""));
+                                    best.put("bw", idObj.optString("bw", "—"));
+                                    Object pciVal = idObj.opt("pci");
+                                    best.put("pci", pciVal == null ? JSONObject.NULL : pciVal);
+                                    Object arfcnVal = idObj.opt("arfcn");
+                                    if (arfcnVal != null) best.put("arfcn", arfcnVal);
                                     break;
                                 }
                             } else if (css instanceof CellSignalStrengthLte) {
@@ -163,45 +169,81 @@ final class SignalReader {
         o.put("rsrp", rsrp);
         o.put("sinr", validSinr(ss.getSsSinr()) ? ss.getSsSinr() : JSONObject.NULL);
 
-        int pci = -1, arfcn = 0;
-        String bandKey = "", bandLabel = "5G NR";
         CellIdentityNr id = null;
         try { id = (CellIdentityNr) ci.getCellIdentity(); } catch (Throwable ignored) {}
+        JSONObject ident = nrIdentity(id, 0);
+        o.put("bandKey", ident.optString("bandKey", ""));
+        o.put("bandLabel", ident.optString("bandLabel", "5G NR"));
+        Object pciVal = ident.opt("pci");
+        o.put("pci", pciVal == null ? JSONObject.NULL : pciVal);
+        Object arfcnVal = ident.opt("arfcn");
+        o.put("arfcn", arfcnVal == null ? JSONObject.NULL : arfcnVal);
+        o.put("bw", ident.optString("bw", "—"));
+        return o;
+    }
+
+    /** Extracts NR band label, ARFCN, PCI and bandwidth from CellIdentityNr and/or ServiceState channel. */
+    private static JSONObject nrIdentity(CellIdentityNr id, int channelHint) throws Exception {
+        int pci = -1, arfcn = channelHint > 0 ? channelHint : 0;
+        String bandKey = "", bandLabel = "5G NR", bw = "—";
         if (id != null) {
             try { pci = id.getPci(); } catch (Throwable ignored) {}
             long a = reflectLong(id, "getNrArfcn");
             if (a <= 0) a = reflectLong(id, "getArfcn");
             if (a <= 0) {
-                String s = String.valueOf(id);
-                Matcher m = ARFCN_PATTERN.matcher(s);
+                Matcher m = ARFCN_PATTERN.matcher(String.valueOf(id));
                 if (m.find()) {
                     try { a = Long.parseLong(m.group(1)); } catch (Throwable ignored) {}
                 }
             }
             if (a > 0) arfcn = (int) a;
-            if (arfcn >= 151600 && arfcn <= 161200) {
-                bandKey = "n28"; bandLabel = "n28 · 700 MHz";
-            } else if (arfcn >= 620000 && arfcn <= 653333) {
-                bandKey = "n78"; bandLabel = "n78 · 3.5 GHz";
-            } else {
-                // Last resort: bands array via hidden getBands()/toString.
-                int[] bands = reflectBands(id);
-                if (bands != null && bands.length > 0) {
-                    if (bands[0] == 28) { bandKey = "n28"; bandLabel = "n28 · 700 MHz"; }
-                    else if (bands[0] == 78) { bandKey = "n78"; bandLabel = "n78 · 3.5 GHz"; }
-                    else bandLabel = "n" + bands[0] + " · 5G";
-                }
-            }
         }
+        if (arfcn >= 151600 && arfcn <= 161200) bandKey = "n28";
+        else if (arfcn >= 620000 && arfcn <= 653333) bandKey = "n78";
+        else if (id != null) {
+            int[] bands = reflectBands(id);
+            if (bands != null && bands.length > 0) bandKey = "n" + bands[0];
+        }
+        if ("n28".equals(bandKey)) { bandLabel = "n28 · 700 MHz"; bw = "10 MHz"; }
+        else if ("n78".equals(bandKey)) { bandLabel = "n78 · 3.5 GHz"; bw = "100 MHz"; }
+        else if (bandKey.startsWith("n")) bandLabel = bandKey + " · 5G";
+        JSONObject o = new JSONObject();
         o.put("bandKey", bandKey);
         o.put("bandLabel", bandLabel);
         o.put("pci", pci >= 0 ? pci : JSONObject.NULL);
         o.put("arfcn", arfcn > 0 ? arfcn : JSONObject.NULL);
-        String bw = "—";
-        if ("n28".equals(bandKey)) bw = "10 MHz";
-        else if ("n78".equals(bandKey)) bw = "100 MHz";
         o.put("bw", bw);
         return o;
+    }
+
+    /** Reads registered NR identity/channel from ServiceState when getAllCellInfo() is empty. */
+    private static JSONObject serviceNrIdentity(TelephonyManager tm) {
+        try {
+            Object svc = reflectObject(tm, "getServiceState");
+            if (svc == null) return nrIdentity(null, 0);
+            int channel = 0;
+            try {
+                Object c = svc.getClass().getMethod("getChannelNumber").invoke(svc);
+                if (c instanceof Number) channel = ((Number) c).intValue();
+            } catch (Throwable ignored) {}
+            CellIdentityNr id = null;
+            try {
+                Object nri = svc.getClass().getMethod("getNetworkRegistrationInfo", int.class, int.class)
+                        .invoke(svc, 2, 1); // DOMAIN_PS, TRANSPORT_TYPE_WWAN
+                if (nri != null) {
+                    Object ci = nri.getClass().getMethod("getCellIdentity").invoke(nri);
+                    if (ci instanceof CellIdentityNr) id = (CellIdentityNr) ci;
+                }
+            } catch (Throwable ignored) {}
+            return nrIdentity(id, channel);
+        } catch (Throwable t) {
+            try { return nrIdentity(null, 0); } catch (Throwable ignored) { return new JSONObject(); }
+        }
+    }
+
+    private static Object reflectObject(Object target, String name) {
+        try { return target.getClass().getMethod(name).invoke(target); }
+        catch (Throwable t) { return null; }
     }
 
     private static JSONObject readLte(CellInfoLte ci) throws Exception {
