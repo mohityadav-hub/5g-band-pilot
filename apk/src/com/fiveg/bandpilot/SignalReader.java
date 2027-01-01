@@ -114,10 +114,14 @@ final class SignalReader {
                                     best.put("rat", "4G LTE");
                                     best.put("rsrp", rsrp);
                                     best.put("sinr", validLteSinr(lte.getRssnr()) ? lte.getRssnr() : JSONObject.NULL);
-                                    best.put("bandLabel", "4G LTE");
-                                    best.put("bandKey", "");
-                                    best.put("bw", "—");
-                                    best.put("pci", JSONObject.NULL);
+                                    JSONObject lteId = serviceLteIdentity(tm);
+                                    best.put("bandLabel", lteId.optString("bandLabel", "4G LTE"));
+                                    best.put("bandKey", lteId.optString("bandKey", ""));
+                                    best.put("bw", lteId.optString("bw", "—"));
+                                    Object ltePci = lteId.opt("pci");
+                                    best.put("pci", ltePci == null ? JSONObject.NULL : ltePci);
+                                    Object earfcnVal = lteId.opt("earfcn");
+                                    if (earfcnVal != null) best.put("earfcn", earfcnVal);
                                     break;
                                 }
                             }
@@ -260,29 +264,66 @@ final class SignalReader {
         // RSRQ is a different metric from SINR/SNR; 0/-1 are Qualcomm "unavailable" sentinels.
         o.put("sinr", validLteSinr(sinr) ? sinr : JSONObject.NULL);
 
-        int pci = -1, earfcn = 0;
-        String bandKey = "", bandLabel = "4G LTE", bw = "—";
         CellIdentityLte id = null;
         try { id = (CellIdentityLte) ci.getCellIdentity(); } catch (Throwable ignored) {}
+        JSONObject ident = lteIdentity(id, 0);
+        o.put("bandKey", ident.optString("bandKey", ""));
+        o.put("bandLabel", ident.optString("bandLabel", "4G LTE"));
+        Object pciVal = ident.opt("pci");
+        o.put("pci", pciVal == null ? JSONObject.NULL : pciVal);
+        Object earfcnVal = ident.opt("earfcn");
+        o.put("earfcn", earfcnVal == null ? JSONObject.NULL : earfcnVal);
+        o.put("bw", ident.optString("bw", "—"));
+        return o;
+    }
+
+    private static JSONObject lteIdentity(CellIdentityLte id, int channelHint) throws Exception {
+        int pci = -1, earfcn = channelHint > 0 ? channelHint : 0;
+        String bandKey = "", bandLabel = "4G LTE", bw = "—";
         if (id != null) {
             try { pci = id.getPci(); } catch (Throwable ignored) {}
             try { earfcn = id.getEarfcn(); } catch (Throwable ignored) {}
-            if (earfcn >= 38650 && earfcn <= 39649) {
-                bandKey = "b40"; bandLabel = "B40 · 2.3 GHz";
-            } else if (earfcn >= 1200 && earfcn <= 1949) {
-                bandKey = "b3"; bandLabel = "B3 · 1800 MHz";
-            } else if (earfcn >= 2400 && earfcn <= 2649) {
-                bandKey = "b5"; bandLabel = "B5 · 850 MHz";
-            }
             long khz = reflectLong(id, "getBandwidth");
             if (khz > 0) bw = (khz / 1000) + " MHz";
         }
+        if (earfcn >= 38650 && earfcn <= 39649) {
+            bandKey = "b40"; bandLabel = "B40 · 2.3 GHz";
+        } else if (earfcn >= 1200 && earfcn <= 1949) {
+            bandKey = "b3"; bandLabel = "B3 · 1800 MHz";
+        } else if (earfcn >= 2400 && earfcn <= 2649) {
+            bandKey = "b5"; bandLabel = "B5 · 850 MHz";
+        }
+        JSONObject o = new JSONObject();
         o.put("bandKey", bandKey);
         o.put("bandLabel", bandLabel);
         o.put("pci", pci >= 0 ? pci : JSONObject.NULL);
         o.put("earfcn", earfcn > 0 ? earfcn : JSONObject.NULL);
         o.put("bw", bw);
         return o;
+    }
+
+    private static JSONObject serviceLteIdentity(TelephonyManager tm) {
+        try {
+            Object svc = reflectObject(tm, "getServiceState");
+            if (svc == null) return lteIdentity(null, 0);
+            int channel = 0;
+            try {
+                Object c = svc.getClass().getMethod("getChannelNumber").invoke(svc);
+                if (c instanceof Number) channel = ((Number) c).intValue();
+            } catch (Throwable ignored) {}
+            CellIdentityLte id = null;
+            try {
+                Object nri = svc.getClass().getMethod("getNetworkRegistrationInfo", int.class, int.class)
+                        .invoke(svc, 2, 1);
+                if (nri != null) {
+                    Object ci = nri.getClass().getMethod("getCellIdentity").invoke(nri);
+                    if (ci instanceof CellIdentityLte) id = (CellIdentityLte) ci;
+                }
+            } catch (Throwable ignored) {}
+            return lteIdentity(id, channel);
+        } catch (Throwable t) {
+            try { return lteIdentity(null, 0); } catch (Throwable ignored) { return new JSONObject(); }
+        }
     }
 
     private static long reflectLong(Object target, String name) {

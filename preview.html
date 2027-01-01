@@ -357,7 +357,8 @@
   .btn-speed.stop{background:#fef2f2;color:#b91c1c;box-shadow:none;border:1px solid #fecaca}
   .btn-speed svg{width:17px;height:17px}
   .speed-progress{height:5px;border-radius:99px;background:#edf0f6;margin-top:10px;overflow:hidden}
-  .speed-progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#6366f1,#8b5cf6)}
+  .speed-progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#6366f1,#8b5cf6);transition:width .2s linear}
+  #gaugeArc{transition:stroke-dashoffset .2s linear}
   .speed-result{display:flex;align-items:center;gap:10px;margin-top:11px;padding:10px 11px;border-radius:14px;background:#f8fafc;border:1px solid #e7ebf3}
   .speed-result.good{background:#ecfdf5;border-color:#bbf7d0}
   .speed-result.mid{background:#fffbeb;border-color:#fde68a}
@@ -419,6 +420,89 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
   .footnote{font-size:11px;color:#8ea0c9;font-weight:500;text-align:center}
+  /* ---------- themes: dark / amoled ---------- */
+  html[data-theme="dark"], html[data-theme="amoled"]{
+    --bp-bg:#0f172a; --bp-card:#162033; --bp-elev:#1e293b; --bp-text:#e2e8f0;
+    --bp-sub:#94a3b8; --bp-border:#27354e; --bp-muted:#64748b; --bp-chip:#1e293b;
+    --bp-soft:#1a2740; --bp-bar:#24324a;
+  }
+  html[data-theme="amoled"]{
+    --bp-bg:#000000; --bp-card:#0a0c10; --bp-elev:#11151c; --bp-text:#f1f5f9;
+    --bp-sub:#9ca3af; --bp-border:#1f2937; --bp-chip:#12161f; --bp-soft:#0d1117; --bp-bar:#1f2937;
+  }
+  html[data-theme="dark"] body, html[data-theme="amoled"] body{background:var(--bp-bg)}
+  html[data-theme="dark"] .device, html[data-theme="amoled"] .device{background:var(--bp-bg);box-shadow:none}
+  html[data-theme="dark"] .phone, html[data-theme="amoled"] .phone{
+    color:var(--bp-text);
+    background:radial-gradient(620px 260px at 100% -6%, #1b2542 0%, transparent 62%), var(--bp-bg);
+  }
+  html[data-theme="dark"] .statusbar .sicons, html[data-theme="amoled"] .statusbar .sicons{color:var(--bp-text)}
+  html[data-theme="dark"] .apphead h1, html[data-theme="amoled"] .apphead h1,
+  html[data-theme="dark"] .card-head h3, html[data-theme="amoled"] .card-head h3,
+  html[data-theme="dark"] .guide-card h3, html[data-theme="amoled"] .guide-card h3,
+  html[data-theme="dark"] .bt-name, html[data-theme="amoled"] .bt-name,
+  html[data-theme="dark"] .ba-label, html[data-theme="amoled"] .ba-label,
+  html[data-theme="dark"] .sh-line b, html[data-theme="amoled"] .sh-line b,
+  html[data-theme="dark"] .speed-metrics b, html[data-theme="amoled"] .speed-metrics b,
+  html[data-theme="dark"] .gauge-num, html[data-theme="amoled"] .gauge-num,
+  html[data-theme="dark"] .activity h4, html[data-theme="amoled"] .activity h4{color:var(--bp-text)}
+  html[data-theme="dark"] .apphead .st, html[data-theme="amoled"] .apphead .st,
+  html[data-theme="dark"] .card-head .sub, html[data-theme="amoled"] .card-head .sub,
+  html[data-theme="dark"] .desc, html[data-theme="amoled"] .desc,
+  html[data-theme="dark"] .hint, html[data-theme="amoled"] .hint,
+  html[data-theme="dark"] .bt-sub, html[data-theme="amoled"] .bt-sub,
+  html[data-theme="dark"] .ba-sub, html[data-theme="amoled"] .ba-sub,
+  html[data-theme="dark"] .bt-name small, html[data-theme="amoled"] .bt-name small,
+  html[data-theme="dark"] .sh-sub, html[data-theme="amoled"] .sh-sub,
+  html[data-theme="dark"] .speed-note, html[data-theme="amoled"] .speed-note,
+  html[data-theme="dark"] .gauge-state, html[data-theme="amoled"] .gauge-state,
+  html[data-theme="dark"] .empty-note, html[data-theme="amoled"] .empty-note,
+  html[data-theme="dark"] .set-panel p, html[data-theme="amoled"] .set-panel p,
+  html[data-theme="dark"] .step p, html[data-theme="amoled"] .step p,
+  html[data-theme="dark"] .band-row p, html[data-theme="amoled"] .band-row p,
+  html[data-theme="dark"] .act-text, html[data-theme="amoled"] .act-text,
+  html[data-theme="dark"] .act-time, html[data-theme="amoled"] .act-time,
+  html[data-theme="dark"] .row-between .rt, html[data-theme="amoled"] .row-between .rt,
+  html[data-theme="dark"] .cmp-val, html[data-theme="amoled"] .cmp-val{color:var(--bp-sub)}
+  html[data-theme="dark"] .card, html[data-theme="amoled"] .card,
+  html[data-theme="dark"] .mode, html[data-theme="amoled"] .mode,
+  html[data-theme="dark"] .bt-row, html[data-theme="amoled"] .bt-row,
+  html[data-theme="dark"] .b-auto, html[data-theme="amoled"] .b-auto,
+  html[data-theme="dark"] .set-card, html[data-theme="amoled"] .set-card,
+  html[data-theme="dark"] .acc, html[data-theme="amoled"] .acc,
+  html[data-theme="dark"] .iconbtn, html[data-theme="amoled"] .iconbtn,
+  html[data-theme="dark"] .chip, html[data-theme="amoled"] .chip,
+  html[data-theme="dark"] .sh-item, html[data-theme="amoled"] .sh-item,
+  html[data-theme="dark"] .cmp-row, html[data-theme="amoled"] .cmp-row,
+  html[data-theme="dark"] .tabbar, html[data-theme="amoled"] .tabbar{
+    background:var(--bp-card); border-color:var(--bp-border); color:var(--bp-text);
+  }
+  html[data-theme="dark"] .acc-head, html[data-theme="amoled"] .acc-head,
+  html[data-theme="dark"] .set-head, html[data-theme="amoled"] .set-head,
+  html[data-theme="dark"] .bt-group, html[data-theme="amoled"] .bt-group,
+  html[data-theme="dark"] .sec-head, html[data-theme="amoled"] .sec-head,
+  html[data-theme="dark"] .nav-btn, html[data-theme="amoled"] .nav-btn,
+  html[data-theme="dark"] .sphase, html[data-theme="amoled"] .sphase{color:var(--bp-sub)}
+  html[data-theme="dark"] .val, html[data-theme="amoled"] .val,
+  html[data-theme="dark"] .mini-chip, html[data-theme="amoled"] .mini-chip,
+  html[data-theme="dark"] .ba-state, html[data-theme="amoled"] .ba-state,
+  html[data-theme="dark"] .lock-summary, html[data-theme="amoled"] .lock-summary,
+  html[data-theme="dark"] .demo-btn, html[data-theme="amoled"] .demo-btn,
+  html[data-theme="dark"] .btn-soft, html[data-theme="amoled"] .btn-soft,
+  html[data-theme="dark"] .speed-result, html[data-theme="amoled"] .speed-result,
+  html[data-theme="dark"] .cmp-bar, html[data-theme="amoled"] .cmp-bar,
+  html[data-theme="dark"] .sh-bar, html[data-theme="amoled"] .sh-bar{
+    background:var(--bp-soft);border-color:var(--bp-border);color:var(--bp-sub);
+  }
+  html[data-theme="dark"] .lock-summary b, html[data-theme="amoled"] .lock-summary b{color:var(--bp-text)}
+  html[data-theme="dark"] .bt-row.on, html[data-theme="amoled"] .bt-row.on{background:var(--bp-elev);border-color:#4f46e5}
+  html[data-theme="dark"] .bt-row.on .bt-name, html[data-theme="amoled"] .bt-row.on .bt-name{color:var(--bp-text)}
+  html[data-theme="dark"] .b-auto.active, html[data-theme="amoled"] .b-auto.active{color:#fff;border-color:transparent}
+  html[data-theme="dark"] .nav-btn.active, html[data-theme="amoled"] .nav-btn.active{color:#818cf8}
+  html[data-theme="dark"] .nav-btn.active svg, html[data-theme="amoled"] .nav-btn.active svg{stroke:#818cf8}
+  html[data-theme="dark"] .demo-strip, html[data-theme="amoled"] .demo-strip{background:#2a1d12;border-color:#7c4a1d;color:#fcd34d}
+  html[data-theme="dark"] .fw-note, html[data-theme="amoled"] .fw-note{background:#2a1d12;border-color:#7c4a1d;color:#fecaca}
+  html[data-theme="dark"] .fw-note b, html[data-theme="amoled"] .fw-note b{color:#fca5a5}
 </style>
 </head>
 <body>
@@ -988,6 +1072,26 @@
 
         <div class="set-card">
           <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#fdf2f8,#fce7f3);color:#be185d">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="set-label">Theme</span>
+            <span class="val" id="themeVal">System</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p>Light, Dark ya AMOLED (pure black — battery friendly).</p>
+            <div class="chips" id="themeChips">
+              <button class="chip active" data-theme="System">System</button>
+              <button class="chip" data-theme="Light">Light</button>
+              <button class="chip" data-theme="Dark">Dark</button>
+              <button class="chip" data-theme="AMOLED">AMOLED</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <button class="set-head" aria-expanded="false">
             <span class="set-ic" style="background:linear-gradient(135deg,#eef2ff,#ede9fe);color:#5b21b6">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.4 3 8.3 7.5 9.8 4.5-1.5 7.5-5.4 7.5-9.8V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
             </span>
@@ -1007,11 +1111,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
             </span>
             <span class="set-label">About</span>
-            <span class="val">v1.0.10</span>
+            <span class="val">v1.1.0</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="set-panel">
-            <p><b>5G Band Pilot v1.0.10</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval aur Speed Test (Cloudflare/OVH mirrors, history + band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+            <p><b>5G Band Pilot v1.1.0</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, trend sparkline), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
           </div>
         </div>
       </section>
@@ -1064,7 +1168,8 @@
     inFallback: false,
     pending: false,
     vibrate: true,
-    refresh: 2
+    refresh: 2,
+    theme: 'System'
   };
   var timer = null;
 
@@ -1097,9 +1202,8 @@
     raf: 0,
     profile: null,
     result: null,
-    history: [
-      { key:'n28', tag:'n28', down:3.1, up:null, ping:null, jitter:null, time:'23:46', note:'fast.com · actual test' }
-    ]
+    smoothLive: -1,
+    history: []
   };
 
   var NET = {
@@ -1256,12 +1360,11 @@
     return s;
   }
 
-  /* ---------- render ---------- */
-  function render(){
-    var d, note = '', warn = '', noteCls = '';
+  /* ---------- hero (lightweight; refreshed on every live signal tick) ---------- */
+  function heroDisplay(){
+    var d, note = '', warn = '', noteCls = '', nr = nrBands();
     var fallbackActive = state.inFallback && state.fallback && state.mode === 'auto';
     var prim = primaryBand();
-    var nr = nrBands();
     var chanBand = chanEligible();
     var chanOn = !!(state.channelLock && chanBand);
 
@@ -1323,6 +1426,12 @@
       }
     }
 
+    var servingFallback = !!(NATIVE && nativeServing && nativeServing.ok && !state.demoWeak
+        && nr.length > 0 && nativeServing.tech === 'lte');
+    return { d:d, note:note, warn:warn, noteCls:noteCls, servingFallback:servingFallback };
+  }
+  function renderHero(){
+    var h = heroDisplay(), d = h.d;
     $('rat').textContent = d.rat;
     $('bandPill').textContent = d.band;
     $('mRsrp').textContent = d.rsrp;
@@ -1338,16 +1447,40 @@
     qf.style.width = d.fill + '%';
 
     var mn = $('modeNote');
-    mn.textContent = note;
-    mn.className = 'mode-note' + noteCls;
+    mn.textContent = h.note;
+    mn.className = 'mode-note' + h.noteCls;
 
     var w = $('warn');
-    if (warn) { w.hidden = false; w.textContent = warn; } else { w.hidden = true; }
-    var servingFallback = !!(NATIVE && nativeServing && nativeServing.ok && !state.demoWeak
-        && nr.length > 0 && nativeServing.tech === 'lte');
+    if (h.warn) { w.hidden = false; w.textContent = h.warn; } else { w.hidden = true; }
     var retryBtn = $('retry5gBtn');
-    if (retryBtn) retryBtn.hidden = !servingFallback;
+    if (retryBtn) retryBtn.hidden = !h.servingFallback;
     drawSpark(null);
+  }
+
+  function renderChannelHint(){
+    var chanBand = chanEligible();
+    var chanAllowed = !!chanBand;
+    var cs = $('chanSwitch');
+    cs.classList.toggle('on', state.channelLock && chanAllowed);
+    cs.setAttribute('aria-checked', (state.channelLock && chanAllowed) ? 'true' : 'false');
+    cs.style.opacity = chanAllowed ? '1' : '.4';
+    $('chanVal').textContent = (state.channelLock && chanAllowed) ? 'On' : 'Off';
+    var chanArfcn = chanAllowed ? liveArfcnFor(chanBand) : 0;
+    $('chanHint').textContent = chanAllowed
+      ? (chanBand + ' = ARFCN ' + chanArfcn
+          + (NATIVE && nativeServing && nativeServing.ok && nativeServing.bandKey === chanBand && nativeServing.arfcn
+              ? ' (live serving channel se auto)' : ' (default)')
+          + ' pin hoga.')
+      : (nrBands().length === 0
+          ? 'Channel lock ke liye koi 5G band (n28 ya n78) ON karein.'
+          : 'Channel lock ek waqt me sirf ek 5G band par lagta hai — n28 ya n78 me se ek OFF karein.');
+  }
+
+  /* ---------- full render ---------- */
+  function render(){
+    renderHero();
+    var nr = nrBands(), prim = primaryBand(), chanBand = chanEligible();
+    var chanOn = !!(state.channelLock && chanBand);
 
     /* RAT mode tiles */
     var tiles = document.querySelectorAll('.mode');
@@ -1391,21 +1524,7 @@
       : 'Pehle koi 5G band (n28 ya n78) ON karein — sirf 4G bands locked hone par Force 5G only lagu nahi hota.';
 
     /* channel lock */
-    var chanAllowed = !!chanBand;
-    var cs = $('chanSwitch');
-    cs.classList.toggle('on', state.channelLock && chanAllowed);
-    cs.setAttribute('aria-checked', (state.channelLock && chanAllowed) ? 'true' : 'false');
-    cs.style.opacity = chanAllowed ? '1' : '.4';
-    $('chanVal').textContent = (state.channelLock && chanAllowed) ? 'On' : 'Off';
-    var chanArfcn = chanAllowed ? liveArfcnFor(chanBand) : 0;
-    $('chanHint').textContent = chanAllowed
-      ? (chanBand + ' = ARFCN ' + chanArfcn
-          + (NATIVE && nativeServing && nativeServing.ok && nativeServing.bandKey === chanBand && nativeServing.arfcn
-              ? ' (live serving channel se auto)' : ' (default)')
-          + ' pin hoga.')
-      : (nr.length === 0
-          ? 'Channel lock ke liye koi 5G band (n28 ya n78) ON karein.'
-          : 'Channel lock ek waqt me sirf ek 5G band par lagta hai — n28 ya n78 me se ek OFF karein.');
+    renderChannelHint();
 
     /* auto unlock */
     var au = $('autoUnlockSwitch');
@@ -1774,7 +1893,7 @@
   function startNativeSpeedTest(auto){
     var prof = speedProfile();
     sp.running = true; sp.native = true; sp.nativeResult = false;
-    sp.phase = 'ping'; sp.profile = prof; sp.result = null;
+    sp.phase = 'ping'; sp.profile = prof; sp.result = null; sp.smoothLive = -1;
     $('speedResult').hidden = true;
     $('spPing').textContent = '—'; $('spJitter').textContent = '—';
     $('spDown').textContent = '—'; $('spUp').textContent = '—';
@@ -1804,12 +1923,14 @@
         if (r.ping != null) $('spPing').textContent = String(Math.round(r.ping));
         if (r.jitter != null) $('spJitter').textContent = String(Math.round(r.jitter));
         if (r.live != null) {
+          sp.smoothLive = sp.smoothLive < 0 ? r.live : (sp.smoothLive * 0.5 + r.live * 0.5);
+          var shown = fmtSpeed(sp.smoothLive);
           if (r.phase === 'up') {
-            setGauge(r.live); setReadout(fmtSpeed(r.live), 'Mbps', 'Upload test chal raha hai…', 'live');
-            $('spUp').textContent = fmtSpeed(r.live);
+            setGauge(sp.smoothLive); setReadout(shown, 'Mbps', 'Upload test chal raha hai…', 'live');
+            $('spUp').textContent = shown;
           } else if (r.phase === 'down') {
-            setGauge(r.live); setReadout(fmtSpeed(r.live), 'Mbps', 'Download test chal raha hai…', 'live');
-            $('spDown').textContent = fmtSpeed(r.live);
+            setGauge(sp.smoothLive); setReadout(shown, 'Mbps', 'Download test chal raha hai…', 'live');
+            $('spDown').textContent = shown;
           }
         }
         if (r.progress != null) $('speedProg').style.width = Math.min(100, Math.round(r.progress * 100)) + '%';
@@ -1839,7 +1960,7 @@
         log('Speed test fail: ' + em, 'amber');
         toast('Speed test fail: ' + em);
       }
-    }, 250);
+    }, 200);
   }
 
   function renderSpeedHistory(){
@@ -2516,6 +2637,34 @@
     });
   });
 
+  /* ---------- theme (Light / Dark / AMOLED / System) ---------- */
+  function applyTheme(mode){
+    state.theme = mode || 'System';
+    var effective = state.theme;
+    if (effective === 'System') {
+      effective = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        ? 'Dark' : 'Light';
+    }
+    var attr = (effective === 'Dark' || effective === 'AMOLED') ? effective.toLowerCase() : '';
+    if (attr) document.documentElement.setAttribute('data-theme', attr);
+    else document.documentElement.removeAttribute('data-theme');
+    var tv = $('themeVal');
+    if (tv) tv.textContent = state.theme;
+    try { localStorage.setItem('bandpilot_theme', state.theme); } catch(e){}
+    if (NATIVE && NATIVE.setTheme) {
+      try { NATIVE.setTheme(effective); } catch(e){}
+    }
+  }
+  document.querySelectorAll('#themeChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#themeChips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      applyTheme(chip.dataset.theme);
+      haptic();
+      toast('Theme: ' + state.theme);
+    });
+  });
+
   /* ---------- recheck shizuku ---------- */
   $('recheckBtn').addEventListener('click', function(){
     if (NATIVE) {
@@ -2637,7 +2786,8 @@
     if (!s || !s.ok || state.demoWeak) return;
     nativeServing = s;
     if (s.rsrp != null) drawSpark(s.rsrp);
-    render();
+    renderHero();
+    renderChannelHint();
   }
   function nativeAutoFallback(sig){
     if (!NATIVE || !sig || !sig.ok || state.demoWeak || state.pending) return;
@@ -2741,6 +2891,14 @@
     btn.addEventListener('click', function(){ activateTab(btn.dataset.tab); });
   });
 
+  var savedTheme = 'System';
+  try { savedTheme = localStorage.getItem('bandpilot_theme') || 'System'; } catch(e){}
+  var tChip = document.querySelector('#themeChips .chip[data-theme="' + savedTheme + '"]');
+  if (tChip) {
+    document.querySelectorAll('#themeChips .chip').forEach(function(c){ c.classList.remove('active'); });
+    tChip.classList.add('active');
+  }
+  applyTheme(savedTheme);
   buildGaugeTicks();
   setGauge(0);
   paintPhases('', false);

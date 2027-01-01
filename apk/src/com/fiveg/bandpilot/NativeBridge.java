@@ -71,4 +71,9 @@ final class NativeBridge {
     public void speedCancel() {
         activity.speedTest.cancel();
     }
+
+    @JavascriptInterface
+    public void setTheme(String theme) {
+        activity.setAppTheme(theme);
+    }
 }

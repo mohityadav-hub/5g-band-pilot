@@ -169,6 +169,32 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    /** Matches Android system bars / root background with the WebView theme. */
+    void setAppTheme(final String theme) {
+        runOnUiThread(() -> {
+            try {
+                boolean dark = "Dark".equals(theme) || "AMOLED".equals(theme);
+                int bg = "AMOLED".equals(theme)
+                        ? Color.BLACK
+                        : (dark ? Color.parseColor("#0f172a") : Color.parseColor("#f4f6fb"));
+                if (root != null) root.setBackgroundColor(bg);
+                Window w = getWindow();
+                w.setNavigationBarColor(bg);
+                if (Build.VERSION.SDK_INT >= 30) {
+                    WindowInsetsController c = w.getInsetsController();
+                    if (c != null) {
+                        int appearance = dark ? 0
+                                : (WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                   | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                        c.setSystemBarsAppearance(appearance,
+                                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                    }
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
     int getDataSubId() {
         int cached = dataSubId;
         if (cached > 0) return cached;
