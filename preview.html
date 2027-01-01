@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5G Band Pilot — UI Preview</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  [hidden]{display:none !important}
+  body{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    gap:14px;padding:20px 12px 28px;
+    background:
+      radial-gradient(900px 520px at 12% -10%, #1c2b6e 0%, transparent 55%),
+      radial-gradient(820px 520px at 112% 112%, #3d1c70 0%, transparent 52%),
+      #070b18;
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Noto Sans",sans-serif;
+    color:#e2e8f0;-webkit-font-smoothing:antialiased;
+  }
+  .caption{
+    display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
+    letter-spacing:.04em;color:#c7d2fe;text-transform:uppercase;
+  }
+  .caption i{width:7px;height:7px;border-radius:50%;background:#818cf8;box-shadow:0 0 12px #818cf8;display:block}
+  .device{
+    width:min(414px,100%);padding:9px;border-radius:48px;
+    background:linear-gradient(160deg,#3a465c,#0b1220 52%,#1e293b);
+    box-shadow:0 48px 100px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08),
+               inset 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .phone{
+    position:relative;border-radius:39px;overflow:hidden;color:#0b1220;
+    background:
+      radial-gradient(620px 260px at 100% -6%, #dfe6ff 0%, transparent 62%),
+      radial-gradient(520px 240px at -12% 8%, #f3e8ff 0%, transparent 58%),
+      #f4f6fb;
+  }
+  .statusbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 26px 6px;font-size:13px;font-weight:700;letter-spacing:.01em;
+  }
+  .statusbar .sicons{display:flex;align-items:center;gap:6px;color:#0b1220}
+  .statusbar svg{display:block}
+  .screen{padding:6px 16px 22px}
+  .tab{display:none;flex-direction:column;gap:14px}
+  .tab.active{display:flex}
+
+  /* header */
+  .apphead{display:flex;align-items:center;gap:11px;padding:2px 2px 2px}
+  .appicon{
+    width:44px;height:44px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,#3b82f6,#6366f1 52%,#8b5cf6);
+    box-shadow:0 10px 22px -8px rgba(79,70,229,.7), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .appicon svg{width:23px;height:23px}
+  .apphead .tt{flex:1;min-width:0}
+  .apphead h1{margin:0;font-size:17.5px;font-weight:800;letter-spacing:-.02em}
+  .apphead .st{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#475569;font-weight:600;margin-top:2px}
+  .apphead .st i{width:7px;height:7px;border-radius:50%;background:#22c55e;display:block;box-shadow:0 0 0 3px rgba(34,197,94,.16)}
+  .iconbtn{
+    width:38px;height:38px;border-radius:50%;border:1px solid #e2e8f0;background:#fff;
+    display:grid;place-items:center;color:#334155;cursor:pointer;flex:none;
+    box-shadow:0 4px 12px -6px rgba(15,23,42,.18);
+  }
+  .iconbtn:active{transform:scale(.94)}
+  .iconbtn svg{width:18px;height:18px}
+  .spin{animation:spin .7s ease}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* hero */
+  .hero{
+    position:relative;border-radius:26px;padding:16px 16px 15px;color:#fff;overflow:hidden;
+    background:
+      radial-gradient(120% 130% at 100% 0%, #2c4298 0%, rgba(44,66,152,0) 48%),
+      radial-gradient(90% 120% at 0% 100%, #3b1f76 0%, rgba(59,31,118,0) 55%),
+      linear-gradient(150deg,#0f172a,#1a2550 70%,#1d2b63);
+    box-shadow:0 22px 40px -18px rgba(30,41,99,.65), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .hero-top{display:flex;justify-content:space-between;align-items:center}
+  .live{
+    display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:800;letter-spacing:.12em;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:4px 9px;
+  }
+  .live i{width:6px;height:6px;border-radius:50%;background:#4ade80;display:block;animation:pulse 1.8s infinite}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(74,222,128,.75)}
+    70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}
+    100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}
+  }
+  .carrier{font-size:11px;font-weight:600;color:#b9c6f2;letter-spacing:.02em}
+  .hero-main{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+  .rat{font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .band-pill{
+    display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);border-radius:99px;padding:6px 11px;color:#fff;
+  }
+  .band-pill i{width:6px;height:6px;border-radius:50%;background:#a5b4fc;display:block}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-top:15px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+  .metrics>div{display:flex;flex-direction:column;gap:2px;padding-left:10px;border-left:1px solid rgba(255,255,255,.09)}
+  .metrics>div:first-child{padding-left:0;border-left:0}
+  .metrics b{font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .metrics b .u{font-size:9.5px;font-weight:600;color:#93a4d4;margin-left:1px}
+  .metrics small{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#8ea0d6}
+  .quality-row{display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:11.5px;color:#c2cdf5;font-weight:600}
+  .q-badge{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;letter-spacing:.02em}
+  .q-badge.good{background:rgba(34,197,94,.2);color:#86efac}
+  .q-badge.fair{background:rgba(245,158,11,.2);color:#fcd34d}
+  .q-badge.weak{background:rgba(239,68,68,.22);color:#fca5a5}
+  .q-track{height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}
+  .q-fill{height:100%;border-radius:99px;transition:width .45s ease, background .3s ease}
+  .q-fill.good{background:linear-gradient(90deg,#34d399,#22c55e)}
+  .q-fill.fair{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .q-fill.weak{background:linear-gradient(90deg,#fb7185,#ef4444)}
+  .mode-note{margin-top:11px;font-size:11px;font-weight:600;color:#a9b8e8;letter-spacing:.01em}
+  .mode-note.active-fb{color:#86efac}
+  .warn{
+    margin-top:9px;padding:8px 10px;border-radius:11px;font-size:11px;font-weight:600;line-height:1.35;
+    background:rgba(239,68,68,.18);border:1px solid rgba(248,113,113,.25);color:#fecaca;
+  }
+  .rsrp-spark{display:block;width:100%;height:30px;margin-top:8px;opacity:.9}
+  .rsrp-spark[hidden]{display:none}
+  .btn-retry5g{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;
+    border:1px solid rgba(147,197,253,.35);border-radius:11px;padding:8px;cursor:pointer;
+    background:rgba(59,130,246,.22);color:#dbeafe;font-family:inherit;font-size:11px;font-weight:800;
+  }
+  .btn-retry5g:active{transform:scale(.985)}
+  .btn-retry5g[hidden]{display:none}
+  .btn-retry5g svg{width:14px;height:14px}
+
+  /* section heads */
+  .sec-head{display:flex;justify-content:space-between;align-items:center;padding:0 2px}
+  .sec-head>span:first-child{font-size:13px;font-weight:700;letter-spacing:-.01em}
+  .mini-chip{font-size:10px;font-weight:700;color:#5b6478;background:#e9edf5;border-radius:99px;padding:3px 8px}
+
+  /* mode tiles */
+  .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .mode{
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:12px 4px 11px;
+    border-radius:19px;border:1px solid #e3e8f2;background:#fff;cursor:pointer;color:#0b1220;
+    font-family:inherit;box-shadow:0 6px 14px -10px rgba(15,23,42,.25);transition:transform .12s ease, box-shadow .2s ease, background .2s ease;
+  }
+  .mode:active{transform:scale(.96)}
+  .mode .m-ic{width:33px;height:33px;border-radius:11px;display:grid;place-items:center;margin-bottom:6px}
+  .mode .m-ic svg{width:18px;height:18px}
+  .mode[data-mode="auto"] .m-ic{background:linear-gradient(135deg,#eef2ff,#ede9fe);color:#5b21b6}
+  .mode[data-mode="lte"] .m-ic{background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#047857}
+  .mode[data-mode="nr"] .m-ic{background:linear-gradient(135deg,#fff7ed,#fef3c7);color:#b45309}
+  .mode .m-label{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+  .mode .m-sub{font-size:9.5px;font-weight:600;color:#64748b}
+  .mode.active{
+    background:linear-gradient(135deg,#3b82f6,#6366f1 55%,#8b5cf6);border-color:transparent;color:#fff;
+    box-shadow:0 14px 26px -10px rgba(79,70,229,.65);
+  }
+  .mode.active .m-ic{background:rgba(255,255,255,.2);color:#fff}
+  .mode.active .m-sub{color:rgba(255,255,255,.82)}
+
+  /* cards */
+  .card{
+    background:#fff;border:1px solid #e7ebf3;border-radius:22px;padding:14px 14px 13px;
+    box-shadow:0 10px 24px -18px rgba(15,23,42,.28);
+  }
+  .card-head{display:flex;align-items:center;gap:11px}
+  .card-head .grow{flex:1;min-width:0}
+  .card-head h3{margin:0;font-size:14px;font-weight:800;letter-spacing:-.015em}
+  .card-head .sub{margin:2px 0 0;font-size:11px;color:#64748b;font-weight:600}
+  .desc{margin:10px 0 2px;font-size:11.5px;line-height:1.45;color:#5b6478}
+  .badge{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;flex:none}
+  .badge svg{width:20px;height:20px}
+  .badge.amber{background:linear-gradient(135deg,#fff7ed,#fef3c7);color:#b45309}
+  .badge.gray{background:linear-gradient(135deg,#f1f5f9,#e2e8f0);color:#64748b}
+  .badge.violet{background:linear-gradient(135deg,#eef2ff,#ede9fe);color:#5b21b6}
+  .badge.green{background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#047857}
+  .badge.blue{background:linear-gradient(135deg,#eff6ff,#dbeafe);color:#1d4ed8}
+
+  /* switch */
+  .switch{width:44px;height:26px;border-radius:99px;border:0;background:#cbd5e1;position:relative;cursor:pointer;transition:background .2s ease;flex:none;padding:0}
+  .switch span{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:left .2s ease}
+  .switch.on{background:linear-gradient(135deg,#4f46e5,#7c3aed)}
+  .switch.on span{left:21px}
+  .switch.sm{width:38px;height:23px}
+  .switch.sm span{width:17px;height:17px}
+  .switch.sm.on span{left:18px}
+
+  /* accordions */
+  .acc{border-top:1px solid #edf0f6}
+  .desc+.acc{border-top:0;margin-top:6px}
+  .acc-head{
+    width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:none;border:0;padding:11px 0;font-family:inherit;font-size:12.5px;font-weight:700;color:#1e293b;cursor:pointer;text-align:left;
+  }
+  .acc-right{display:flex;align-items:center;gap:7px;flex:none}
+  .val{font-size:10.5px;font-weight:700;color:#475569;background:#f1f5f9;border-radius:99px;padding:3px 8px;white-space:nowrap}
+  .chev{width:16px;height:16px;color:#94a3b8;transition:transform .2s ease;flex:none}
+  .acc.open>.acc-head .chev, .set-card.open>.set-head .chev{transform:rotate(180deg)}
+  .acc-panel{display:none;padding:1px 0 12px}
+  .acc.open>.acc-panel{display:block}
+  .hint{margin:8px 0 0;font-size:10.5px;line-height:1.4;color:#64748b}
+  input[type=range]{width:100%;accent-color:#6366f1;height:22px;cursor:pointer;display:block}
+  .range-labels{display:flex;justify-content:space-between;font-size:9.5px;font-weight:600;color:#94a3b8;margin-top:-2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{
+    border:1px solid #e2e8f0;background:#fff;color:#334155;border-radius:99px;padding:6px 12px;
+    font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s ease;
+  }
+  .chip.active{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 8px 16px -8px rgba(79,70,229,.6)}
+  .row-between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .row-between .rt{font-size:11.5px;font-weight:600;color:#334155}
+
+  /* demo */
+  .demo-strip{
+    display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;border-radius:12px;
+    font-size:11px;font-weight:600;line-height:1.35;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;
+  }
+  .demo-strip.ok{background:#ecfdf5;border-color:#bbf7d0;color:#166534}
+  .demo-strip i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;animation:pulse2 1s infinite}
+  @keyframes pulse2{50%{opacity:.25}}
+  .demo-btn{
+    width:100%;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;
+    border:0;border-radius:14px;padding:11px;background:#eef2ff;color:#3730a3;
+    font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:all .15s ease;
+  }
+  .demo-btn svg{width:16px;height:16px}
+  .demo-btn:active{transform:scale(.98)}
+  .demo-btn:disabled{opacity:.6;cursor:default}
+  .demo-btn.weak{background:#fef2f2;color:#b91c1c}
+
+  /* band lock */
+  .pill-active{font-size:10px;font-weight:800;color:#047857;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:99px;padding:4px 9px;white-space:nowrap}
+  .band-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .b-auto{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:15px;border:1px solid #e3e8f2;background:#f8fafc;font-family:inherit;cursor:pointer;text-align:left;color:#334155;transition:transform .12s ease,background .2s ease,border-color .2s ease}
+  .b-auto:active{transform:scale(.985)}
+  .b-auto .ba-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#e2e8f0;color:#475569;flex:none}
+  .b-auto .ba-ic svg{width:16px;height:16px}
+  .b-auto .ba-label{flex:1;min-width:0;font-size:12px;font-weight:800;color:#1e293b;line-height:1.2}
+  .b-auto .ba-sub{display:block;font-size:9.5px;font-weight:600;color:#64748b;margin-top:2px}
+  .b-auto .ba-state{font-size:9.5px;font-weight:800;border-radius:99px;padding:3px 8px;background:#e2e8f0;color:#64748b;white-space:nowrap}
+  .b-auto.active{border-color:transparent;background:linear-gradient(135deg,#0ea5e9,#6366f1 58%,#8b5cf6);box-shadow:0 10px 20px -10px rgba(79,70,229,.6)}
+  .b-auto.active .ba-ic{background:rgba(255,255,255,.2);color:#fff}
+  .b-auto.active .ba-label{color:#fff}
+  .b-auto.active .ba-sub{color:rgba(255,255,255,.82)}
+  .b-auto.active .ba-state{background:rgba(255,255,255,.2);color:#fff}
+  .bt-group{display:flex;align-items:center;gap:8px;margin:5px 2px 0;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8}
+  .bt-group span{flex:1;height:1px;background:#edf0f6}
+  .bt-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px 9px 11px;border-radius:15px;border:1px solid #e3e8f2;background:#fff;font-family:inherit;cursor:pointer;text-align:left;color:#0b1220;box-shadow:0 6px 14px -12px rgba(15,23,42,.25);transition:transform .12s ease,border-color .2s ease,background .2s ease}
+  .bt-row:active{transform:scale(.985)}
+  .bt-tag{width:42px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .bt-tag.g{color:#047857;background:linear-gradient(135deg,#ecfdf5,#d1fae5)}
+  .bt-tag.a{color:#b45309;background:linear-gradient(135deg,#fff7ed,#fef3c7)}
+  .bt-tag.c{color:#0e7490;background:linear-gradient(135deg,#ecfeff,#cffafe)}
+  .bt-tag.i{color:#4338ca;background:linear-gradient(135deg,#eef2ff,#e0e7ff)}
+  .bt-tag.b{color:#1d4ed8;background:linear-gradient(135deg,#eff6ff,#dbeafe)}
+  .bt-info{flex:1;min-width:0}
+  .bt-name{display:block;font-size:12px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#0f172a}
+  .bt-name small{font-size:9.5px;font-weight:700;color:#64748b;margin-left:4px;letter-spacing:0}
+  .bt-sub{display:block;font-size:9.5px;font-weight:600;color:#64748b;margin-top:2px;line-height:1.25}
+  .bt-row.on{border-color:#c7d2fe;background:linear-gradient(180deg,#fbfcff,#f3f5ff)}
+  .bt-row.on .bt-name{color:#1e1b4b}
+  .bt-row.on .bt-tag{box-shadow:0 0 0 1.5px rgba(99,102,241,.35)}
+  .lock-summary{margin-top:10px;padding:8px 10px;border-radius:12px;font-size:10.5px;font-weight:600;line-height:1.4;color:#475569;background:#f8fafc;border:1px solid #edf0f6}
+  .lock-summary b{color:#0f172a;font-weight:800}
+  .lock-summary.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+  .fw-note{margin-top:10px;padding:9px 11px;border-radius:12px;font-size:10.5px;font-weight:600;line-height:1.45;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa}
+  .fw-note b{font-weight:800;color:#7c2d12}
+  .fw-note[hidden]{display:none}
+  .lock-actions{margin-top:12px}
+  .btn-unlock{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:14px;padding:11px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:transform .12s ease,background .15s ease}
+  .btn-unlock:hover{background:#fee2e2}
+  .btn-unlock:active{transform:scale(.98)}
+  .btn-unlock svg{width:16px;height:16px}
+
+  /* activity */
+  .activity{padding:12px 14px 11px}
+  .activity h4{margin:0 0 8px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+  .act-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:11.5px;line-height:1.35}
+  .act-dot{width:7px;height:7px;border-radius:50%;margin-top:4px;flex:none;background:#6366f1}
+  .act-dot.green{background:#22c55e}
+  .act-dot.amber{background:#f59e0b}
+  .act-dot.red{background:#ef4444}
+  .act-dot.muted{background:#94a3b8}
+  .act-text{flex:1;color:#334155;font-weight:600}
+  .act-time{font-size:10px;color:#94a3b8;font-weight:600;white-space:nowrap;margin-top:1px}
+
+  /* guide */
+  .guide-card h3{margin:0 0 10px;font-size:14px;font-weight:800;letter-spacing:-.01em}
+  .step{display:flex;gap:10px;align-items:flex-start;padding:7px 0}
+  .num{
+    width:24px;height:24px;border-radius:9px;flex:none;display:grid;place-items:center;
+    font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#3b82f6,#7c3aed);
+    box-shadow:0 6px 12px -6px rgba(79,70,229,.6);
+  }
+  .step p{margin:0;font-size:11.5px;line-height:1.45;color:#334155;font-weight:500}
+  .step p b{font-weight:800;color:#0f172a}
+  code{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;
+    background:#eef2ff;color:#3730a3;padding:1px 5px;border-radius:6px;white-space:nowrap;
+  }
+  .band-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #edf0f6}
+  .band-row:first-of-type{border-top:0}
+  .band-tag{font-size:11px;font-weight:800;color:#5b21b6;background:#ede9fe;border-radius:8px;padding:4px 8px;flex:none;min-width:44px;text-align:center}
+  .band-tag.n78{color:#b45309;background:#fef3c7}
+  .band-tag.b5{color:#0e7490;background:#cffafe}
+  .band-tag.b3{color:#4338ca;background:#e0e7ff}
+  .band-tag.b40{color:#1d4ed8;background:#dbeafe}
+  .band-row p{margin:0;font-size:11.5px;line-height:1.35;color:#334155;font-weight:500}
+
+  /* settings accordion cards */
+  .set-card{background:#fff;border:1px solid #e7ebf3;border-radius:18px;overflow:hidden;box-shadow:0 6px 16px -14px rgba(15,23,42,.3)}
+  .set-head{
+    width:100%;display:flex;align-items:center;gap:11px;background:none;border:0;padding:12px 13px;
+    font-family:inherit;cursor:pointer;text-align:left;
+  }
+  .set-head .set-ic{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .set-head .set-ic svg{width:17px;height:17px}
+  .set-head .set-label{flex:1;font-size:12.5px;font-weight:700;color:#1e293b}
+  .set-panel{display:none;padding:0 14px 14px 56px}
+  .set-card.open>.set-panel{display:block}
+  .set-panel p{margin:0 0 9px;font-size:11px;line-height:1.45;color:#64748b}
+  .btn-soft{
+    border:1px solid #e2e8f0;background:#f8fafc;color:#334155;border-radius:12px;padding:8px 12px;
+    font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;
+  }
+  .btn-soft:active{transform:scale(.97)}
+
+  /* speed test */
+  .speed-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .speed-conn{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#1e293b;background:#f1f5f9;border-radius:99px;padding:5px 10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .speed-conn i{width:7px;height:7px;border-radius:50%;background:#22c55e;flex:none;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+  .speed-conn.amber i{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+  .speed-conn.red i{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.18)}
+  #speedConnText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gauge-wrap{position:relative;width:100%;max-width:276px;margin:10px auto 0}
+  .gauge-wrap svg{display:block;width:100%;height:auto}
+  .gauge-readout{position:absolute;left:0;right:0;bottom:1px;text-align:center;pointer-events:none}
+  .gauge-num{display:flex;align-items:baseline;justify-content:center;gap:4px;line-height:1}
+  .gauge-num #speedVal{font-size:34px;font-weight:800;letter-spacing:-.03em;color:#0f172a;font-variant-numeric:tabular-nums}
+  .gauge-unit{font-size:11px;font-weight:700;color:#64748b}
+  .gauge-state{margin-top:4px;font-size:10px;font-weight:700;color:#64748b;letter-spacing:.01em}
+  .gauge-state.live{color:#4f46e5}
+  .gauge-state.ok{color:#047857}
+  .speed-phases{display:flex;justify-content:center;gap:7px;margin-top:8px}
+  .sphase{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:#64748b;background:#f1f5f9;border-radius:99px;padding:5px 10px;transition:all .2s ease}
+  .sphase i{width:6px;height:6px;border-radius:50%;background:#cbd5e1;display:block}
+  .sphase.active{background:linear-gradient(135deg,#eef2ff,#ede9fe);color:#4338ca}
+  .sphase.active i{background:#6366f1;animation:pulse2 1s infinite}
+  .sphase.done{background:#ecfdf5;color:#047857}
+  .sphase.done i{background:#22c55e}
+  .sphase.skip{opacity:.45}
+  .speed-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px}
+  .speed-metrics>div{background:#f8fafc;border:1px solid #edf0f6;border-radius:14px;padding:8px 5px 7px;text-align:center;min-width:0}
+  .speed-metrics b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em;color:#0f172a;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .speed-metrics b .u{font-size:8.5px;font-weight:700;color:#94a3b8;margin-left:2px}
+  .speed-metrics small{display:block;margin-top:2px;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#64748b}
+  .btn-speed{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;border:1px solid transparent;border-radius:15px;padding:13px;font-family:inherit;font-size:13px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0ea5e9,#6366f1 55%,#8b5cf6);box-shadow:0 14px 24px -12px rgba(79,70,229,.7);transition:transform .12s ease,filter .2s ease}
+  .btn-speed:active{transform:scale(.98)}
+  .btn-speed.stop{background:#fef2f2;color:#b91c1c;box-shadow:none;border:1px solid #fecaca}
+  .btn-speed svg{width:17px;height:17px}
+  .speed-progress{height:5px;border-radius:99px;background:#edf0f6;margin-top:10px;overflow:hidden}
+  .speed-progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#6366f1,#8b5cf6)}
+  .speed-result{display:flex;align-items:center;gap:10px;margin-top:11px;padding:10px 11px;border-radius:14px;background:#f8fafc;border:1px solid #e7ebf3}
+  .speed-result.good{background:#ecfdf5;border-color:#bbf7d0}
+  .speed-result.mid{background:#fffbeb;border-color:#fde68a}
+  .speed-result.low{background:#fef2f2;border-color:#fecaca}
+  .sr-badge{font-size:10px;font-weight:800;border-radius:99px;padding:4px 9px;white-space:nowrap;background:#e0e7ff;color:#3730a3}
+  .speed-result.good .sr-badge{background:#d1fae5;color:#047857}
+  .speed-result.mid .sr-badge{background:#fef3c7;color:#b45309}
+  .speed-result.low .sr-badge{background:#fee2e2;color:#b91c1c}
+  .sr-text{flex:1;min-width:0}
+  .sr-text b{display:block;font-size:11.5px;font-weight:800;color:#0f172a}
+  .sr-text span{display:block;font-size:10.5px;font-weight:600;color:#64748b;line-height:1.35;margin-top:1px}
+  .speed-note{margin:10px 0 0;font-size:10px;color:#94a3b8;font-weight:600;text-align:center;line-height:1.4}
+  .band-tag.lte{color:#1d4ed8;background:#dbeafe}
+  .sh-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf0f6}
+  .sh-item:first-child{border-top:0;padding-top:2px}
+  .sh-main{flex:1;min-width:0}
+  .sh-line{font-size:11.5px;font-weight:600;color:#334155}
+  .sh-line b{font-weight:800;color:#0f172a;font-size:12.5px}
+  .sh-sub{font-size:10px;font-weight:600;color:#94a3b8;margin-top:1px;line-height:1.35}
+  .sh-bar{height:4px;border-radius:99px;background:#eef2f7;margin-top:5px;overflow:hidden}
+  .sh-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#6366f1);transition:width .5s ease}
+  .sh-item.b-n28 .sh-bar i{background:linear-gradient(90deg,#34d399,#059669)}
+  .sh-item.b-n78 .sh-bar i{background:linear-gradient(90deg,#fbbf24,#d97706)}
+  .sh-item.b-lte .sh-bar i{background:linear-gradient(90deg,#93c5fd,#3b82f6)}
+  .link-btn{border:0;background:none;padding:2px 4px;font-family:inherit;font-size:10.5px;font-weight:700;color:#6366f1;cursor:pointer;border-radius:6px}
+  .link-btn:active{opacity:.6}
+  .cmp-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #edf0f6}
+  .cmp-row:first-child{border-top:0}
+  .cmp-bar{flex:1;height:7px;border-radius:99px;background:#eef2f7;overflow:hidden}
+  .cmp-bar i{display:block;height:100%;border-radius:99px;width:0;background:linear-gradient(90deg,#38bdf8,#6366f1);transition:width .5s ease}
+  .cmp-row.b-n28 .cmp-bar i{background:linear-gradient(90deg,#34d399,#059669)}
+  .cmp-row.b-n78 .cmp-bar i{background:linear-gradient(90deg,#fbbf24,#d97706)}
+  .cmp-row.b-lte .cmp-bar i{background:linear-gradient(90deg,#93c5fd,#3b82f6)}
+  .cmp-val{font-size:11px;font-weight:800;color:#0f172a;min-width:72px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cmp-val.none{color:#94a3b8;font-weight:700}
+  .empty-note{font-size:11px;color:#94a3b8;font-weight:600;padding:6px 0 2px;text-align:center}
+  .speed-opts .acc:first-child{border-top:0}
+
+  /* tabbar */
+  .tabbar{
+    position:sticky;bottom:0;z-index:20;display:flex;justify-content:space-around;align-items:center;
+    padding:8px 8px 12px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+    border-top:1px solid #e6eaf2;
+  }
+  .nav-btn{
+    display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;
+    font-family:inherit;font-size:10px;font-weight:700;color:#8a94a8;cursor:pointer;padding:4px 2px;border-radius:14px;
+    flex:1;min-width:0;white-space:nowrap;
+  }
+  .nav-btn svg{width:21px;height:21px}
+  .nav-btn.active{color:#4f46e5}
+  .nav-btn.active svg{filter:drop-shadow(0 4px 8px rgba(79,70,229,.35))}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);z-index:99;
+    background:rgba(15,23,42,.94);color:#fff;font-size:11.5px;font-weight:700;
+    padding:10px 15px;border-radius:99px;opacity:0;pointer-events:none;transition:all .25s ease;
+    box-shadow:0 16px 30px -10px rgba(0,0,0,.55);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .footnote{font-size:11px;color:#8ea0c9;font-weight:500;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="caption"><i></i>5G Band Pilot · Final UI Preview v4 — per-band toggles</div>
+
+<div class="device">
+  <div class="phone" id="phone">
+
+    <!-- status bar -->
+    <div class="statusbar">
+      <span>9:41</span>
+      <span class="sicons">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="7.5" width="3" height="4.5" rx="1"/><rect x="4.6" y="5" width="3" height="7" rx="1"/><rect x="9.2" y="2.5" width="3" height="9.5" rx="1"/><rect x="13.8" y="0" width="3" height="12" rx="1"/></svg>
+        <svg width="15" height="12" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 7.5a15 15 0 0 1 20 0M5.5 11.5a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="18.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="0.7" y="0.7" width="21" height="11.6" rx="3.4" stroke="currentColor" stroke-width="1.2"/><rect x="2.4" y="2.4" width="15.5" height="8.2" rx="2" fill="currentColor"/><path d="M23.4 4.3v4.4c.9-.3 1.4-.9 1.4-2.2s-.5-1.9-1.4-2.2Z" fill="currentColor"/></svg>
+      </span>
+    </div>
+
+    <main class="screen" id="screen">
+
+      <!-- ================= DASHBOARD ================= -->
+      <section class="tab active" id="tab-home">
+
+        <div class="apphead">
+          <div class="appicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.1"/><path d="M7.6 7.6a6.2 6.2 0 0 0 0 8.8M16.4 7.6a6.2 6.2 0 0 1 0 8.8M4.7 4.7a10.3 10.3 0 0 0 0 14.6M19.3 4.7a10.3 10.3 0 0 1 0 14.6"/></svg>
+          </div>
+          <div class="tt">
+            <h1>5G Band Pilot</h1>
+            <div class="st"><i></i>Shizuku connected</div>
+          </div>
+          <button class="iconbtn" id="refreshBtn" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.4"/></svg>
+          </button>
+        </div>
+
+        <!-- live hero -->
+        <section class="hero">
+          <div class="hero-top">
+            <span class="live"><i></i>LIVE</span>
+            <span class="carrier">Jio · SIM 1</span>
+          </div>
+          <div class="hero-main">
+            <div class="rat" id="rat">5G NR</div>
+            <div class="band-pill"><i></i><span id="bandPill">n28 · 700 MHz</span></div>
+          </div>
+          <div class="metrics">
+            <div><b><span id="mRsrp">-91</span><span class="u">dBm</span></b><small>RSRP</small></div>
+            <div><b><span id="mSinr">11</span><span class="u">dB</span></b><small>SINR</small></div>
+            <div><b id="mPci">488</b><small>PCI</small></div>
+            <div><b id="mBw">10 MHz</b><small>BW</small></div>
+          </div>
+          <div class="quality-row">
+            <span>Signal quality</span>
+            <span class="q-badge good" id="qBadge">Good</span>
+          </div>
+          <div class="q-track"><div class="q-fill good" id="qFill" style="width:66%"></div></div>
+          <svg class="rsrp-spark" id="rsrpSpark" viewBox="0 0 300 30" preserveAspectRatio="none" aria-label="RSRP trend"></svg>
+          <div class="mode-note" id="modeNote">Mode: Auto · Lock: n28 · ARFCN 156510</div>
+          <div class="warn" id="warn" hidden></div>
+          <button class="btn-retry5g" id="retry5gBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.4"/></svg>
+            Retry 5G now
+          </button>
+        </section>
+
+        <!-- network mode -->
+        <div class="sec-head"><span>Network mode</span><span class="mini-chip">via Shizuku</span></div>
+        <div class="mode-grid" id="modeGrid">
+          <button class="mode active" data-mode="auto" aria-pressed="true">
+            <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.6L20 16"/><path d="M20 20v-4h-4"/></svg></span>
+            <span class="m-label">Auto</span>
+            <span class="m-sub">NR/LTE/3G/2G</span>
+          </button>
+          <button class="mode" data-mode="lte" aria-pressed="false">
+            <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20v-5M12 20V9M19 20V4"/></svg></span>
+            <span class="m-label">LTE only</span>
+            <span class="m-sub">5G off</span>
+          </button>
+          <button class="mode" data-mode="nr" aria-pressed="false">
+            <span class="m-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg></span>
+            <span class="m-label">NR only</span>
+            <span class="m-sub">5G only</span>
+          </button>
+        </div>
+
+        <!-- smart auto fallback -->
+        <section class="card">
+          <div class="card-head">
+            <span class="badge amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.4 3 8.3 7.5 9.8 4.5-1.5 7.5-5.4 7.5-9.8V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
+            </span>
+            <div class="grow">
+              <h3>Smart Auto-Fallback</h3>
+              <p class="sub" id="fallbackSub">Weak 5G → LTE → 5G wapas</p>
+            </div>
+            <button class="switch on" id="fallbackSwitch" role="switch" aria-checked="true" aria-label="Smart Auto-Fallback"><span></span></button>
+          </div>
+          <p class="desc">5G (n28) kamzor ho to apne aap LTE par, signal achha hote hi 5G + band lock wapas — Auto mode me.</p>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Signal threshold</span>
+              <span class="acc-right"><span class="val" id="thVal">-100 dBm</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <input type="range" id="thSlider" min="-115" max="-90" step="1" value="-100" aria-label="Signal threshold">
+              <div class="range-labels"><span>-115 dBm</span><span>behtar ← → kamzor</span><span>-90 dBm</span></div>
+              <p class="hint">Isse kam (zyada negative) RSRP par 5G ko kamzor maana jayega aur LTE par switch hoga.</p>
+            </div>
+          </div>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Wait time</span>
+              <span class="acc-right"><span class="val" id="waitVal">10 sec</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="chips" id="waitChips">
+                <button class="chip" data-wait="5">5s</button>
+                <button class="chip active" data-wait="10">10s</button>
+                <button class="chip" data-wait="15">15s</button>
+                <button class="chip" data-wait="30">30s</button>
+              </div>
+              <p class="hint">Itne samay tak 5G kamzor rahe tabhi LTE par switch hoga (preview me 1.2s demo).</p>
+            </div>
+          </div>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Recovery</span>
+              <span class="acc-right"><span class="val" id="recVal">Auto</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="row-between">
+                <span class="rt">5G signal achha hote hi wapas Auto</span>
+                <button class="switch sm on" id="recoverySwitch" role="switch" aria-checked="true" aria-label="Auto 5G recovery"><span></span></button>
+              </div>
+              <p class="hint">NR RSRP -92 dBm se behtar hote hi 5G wapas. Off karne par LTE par hi rahega jab tak aap mode na badlein.</p>
+            </div>
+          </div>
+
+          <div class="demo-strip" id="demoStrip" hidden><i></i><span id="demoStripText"></span></div>
+
+          <button class="demo-btn" id="demoBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></svg>
+            <span id="demoBtnText">Simulate weak 5G</span>
+          </button>
+        </section>
+
+        <!-- band lock (Shizuku) -->
+        <section class="card" id="bandLockCard">
+          <div class="card-head">
+            <span class="badge violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h4M12 12h8"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg>
+            </span>
+            <div class="grow">
+              <h3>Band Lock</h3>
+              <p class="sub">Shizuku · experimental (Moto service)</p>
+            </div>
+            <span class="pill-active" id="lockActivePill">n28</span>
+          </div>
+          <p class="desc">Har band ka apna toggle — <b>ON karte hi wahi band lock</b> (Shizuku se). Ek saath 4 band tak; sab OFF = Auto (all bands unlocked).</p>
+          <div class="fw-note" id="fwNote" hidden><b>Shizuku band-lock status:</b> <span id="fwNoteErr">System selection channels await kar rahe hain</span>. Band lock ke liye NetMonster jaise doosre band-lock apps band kar dein.</div>
+
+          <div class="band-list" id="bandList">
+            <button class="b-auto" id="autoTile" aria-pressed="false">
+              <span class="ba-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.6L20 16"/><path d="M20 20v-4h-4"/></svg></span>
+              <span class="ba-label">Auto <span class="ba-sub">Sab bands unlocked — phone khud chune</span></span>
+              <span class="ba-state" id="autoState">Off</span>
+            </button>
+
+            <div class="bt-group">5G NR · Jio <span></span></div>
+            <button class="bt-row on" data-band="n28" role="switch" aria-checked="true" aria-label="Lock 5G n28 700 MHz">
+              <span class="bt-tag g">n28</span>
+              <span class="bt-info">
+                <span class="bt-name">n28 <small>700 MHz · 10 MHz</small></span>
+                <span class="bt-sub">Best for: Gaon, travel, indoor — 5G coverage</span>
+              </span>
+              <span class="switch sm on" aria-hidden="true"><span></span></span>
+            </button>
+            <button class="bt-row" data-band="n78" role="switch" aria-checked="false" aria-label="Lock 5G n78 3500 MHz">
+              <span class="bt-tag a">n78</span>
+              <span class="bt-info">
+                <span class="bt-name">n78 <small>3500 MHz · 100 MHz</small></span>
+                <span class="bt-sub">Best for: City, stations — high speed 5G</span>
+              </span>
+              <span class="switch sm" aria-hidden="true"><span></span></span>
+            </button>
+
+            <div class="bt-group">4G LTE · Jio <span></span></div>
+            <button class="bt-row" data-band="b5" role="switch" aria-checked="false" aria-label="Lock 4G B5 850 MHz">
+              <span class="bt-tag c">B5</span>
+              <span class="bt-info">
+                <span class="bt-name">B5 <small>850 MHz</small></span>
+                <span class="bt-sub">Best for: Gaon, train, long range</span>
+              </span>
+              <span class="switch sm" aria-hidden="true"><span></span></span>
+            </button>
+            <button class="bt-row" data-band="b3" role="switch" aria-checked="false" aria-label="Lock 4G B3 1800 MHz">
+              <span class="bt-tag i">B3</span>
+              <span class="bt-info">
+                <span class="bt-name">B3 <small>1800 MHz</small></span>
+                <span class="bt-sub">Best for: Towns, highways — VoLTE calls</span>
+              </span>
+              <span class="switch sm" aria-hidden="true"><span></span></span>
+            </button>
+            <button class="bt-row" data-band="b40" role="switch" aria-checked="false" aria-label="Lock 4G B40 2300 MHz">
+              <span class="bt-tag b">B40</span>
+              <span class="bt-info">
+                <span class="bt-name">B40 <small>2300 MHz</small></span>
+                <span class="bt-sub">Best for: City — fast 4G speed</span>
+              </span>
+              <span class="switch sm" aria-hidden="true"><span></span></span>
+            </button>
+          </div>
+
+          <div class="lock-summary" id="lockSummary">Locked: n28. 5G band locked; LTE fallback allowed (weak 5G par LTE par gir jayega).</div>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Force 5G only</span>
+              <span class="acc-right"><span class="val" id="forceVal">Off</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="row-between">
+                <span class="rt">Sirf 5G allow karein (LTE fallback band)</span>
+                <button class="switch sm" id="forceSwitch" role="switch" aria-checked="false" aria-label="Force 5G only"><span></span></button>
+              </div>
+              <p class="hint" id="forceHint">Off = weak 5G par phone LTE par gir jayega (recommended). On = NR only; signal na mile to "no service" ho sakta hai.</p>
+            </div>
+          </div>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Channel lock (ARFCN)</span>
+              <span class="acc-right"><span class="val" id="chanVal">On</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="row-between">
+                <span class="rt">Exact channel pin karein</span>
+                <button class="switch sm on" id="chanSwitch" role="switch" aria-checked="true" aria-label="Channel lock"><span></span></button>
+              </div>
+              <p class="hint" id="chanHint">n28 = ARFCN 156510 pin hoga. (Ek 5G band locked hai — channel lock eligible.)</p>
+            </div>
+          </div>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Auto-unlock if no signal</span>
+              <span class="acc-right"><span class="val" id="autoUnlockVal">45 sec</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="row-between">
+                <span class="rt">Signal na aaye to khud Unlock all</span>
+                <button class="switch sm on" id="autoUnlockSwitch" role="switch" aria-checked="true" aria-label="Auto-unlock if no signal"><span></span></button>
+              </div>
+              <div class="chips" id="unlockTimeChips" style="margin-top:10px">
+                <button class="chip" data-ut="30">30s</button>
+                <button class="chip active" data-ut="45">45s</button>
+                <button class="chip" data-ut="60">60s</button>
+                <button class="chip" data-ut="90">90s</button>
+              </div>
+              <p class="hint">Safety: lock ke baad itni der tak service na mile to bands Auto par wapas — emergency calls ke liye zaroori.</p>
+            </div>
+          </div>
+
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Register network</span>
+              <span class="acc-right"><span class="val" id="regVal">Jio · 405 858</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="row-between">
+                <span class="rt">Lock ke baad Jio (405 858) par register karein</span>
+                <button class="switch sm on" id="regSwitch" role="switch" aria-checked="true" aria-label="Register network"><span></span></button>
+              </div>
+              <p class="hint">Channel lock ke baad phone doosre network par atak jata hai — isse manual Jio (405 858) par pin hota hai. Unlock All par selection Auto wapas ho jati hai. (Manual pin me doosre operator fallback nahi milega.)</p>
+            </div>
+          </div>
+
+          <div class="lock-actions">
+            <button class="btn-unlock" id="unlockAllBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.6"/><path d="M8 10.5V7.8a4 4 0 0 1 7.6-1.8"/></svg>
+              Unlock All (all bands + Auto)
+            </button>
+          </div>
+        </section>
+
+        <!-- recent activity -->
+        <section class="card activity">
+          <h4>Recent activity</h4>
+          <div id="activity">
+            <div class="act-item">
+              <span class="act-dot muted"></span>
+              <span class="act-text">Device: motorola edge 70 fusion · Android 17</span>
+              <span class="act-time">23:33</span>
+            </div>
+            <div class="act-item">
+              <span class="act-dot green"></span>
+              <span class="act-text">Band lock: n28 · ARFCN 156510 (Shizuku)</span>
+              <span class="act-time">23:33</span>
+            </div>
+            <div class="act-item">
+              <span class="act-dot green"></span>
+              <span class="act-text">Shizuku connected · permission granted</span>
+              <span class="act-time">23:33</span>
+            </div>
+          </div>
+        </section>
+
+      </section>
+
+      <!-- ================= SPEED TEST ================= -->
+      <section class="tab" id="tab-speed">
+        <div class="apphead">
+          <div class="appicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="m12 13.8 4.2-4.2"/><circle cx="12" cy="14.2" r="1.7"/><path d="M7 20.5h10"/></svg>
+          </div>
+          <div class="tt"><h1>Speed Test</h1><div class="st"><i></i><span id="speedHeadSub">n28 · 700 MHz par test</span></div></div>
+        </div>
+
+        <section class="card speed-card">
+          <div class="speed-top">
+            <span class="speed-conn" id="speedConn"><i></i><span id="speedConnText">5G NR · n28 · 700 MHz</span></span>
+            <span class="mini-chip" id="speedServer">Jio · Hisar</span>
+          </div>
+
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 220 134" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#38bdf8"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/>
+                </linearGradient>
+              </defs>
+              <path d="M 26 112 A 84 84 0 0 1 194 112" fill="none" stroke="#e6ebf5" stroke-width="12" stroke-linecap="round"/>
+              <path id="gaugeArc" d="M 26 112 A 84 84 0 0 1 194 112" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+              <g id="gaugeTicks"></g>
+              <circle id="gaugeKnob" cx="26" cy="112" r="6.5" fill="#fff" stroke="#6366f1" stroke-width="3"/>
+            </svg>
+            <div class="gauge-readout">
+              <div class="gauge-num"><span id="speedVal">0</span><span class="gauge-unit" id="speedUnit">Mbps</span></div>
+              <div class="gauge-state" id="speedState">Test shuru karein</div>
+            </div>
+          </div>
+
+          <div class="speed-phases">
+            <span class="sphase" id="phPing"><i></i>Ping</span>
+            <span class="sphase" id="phDown"><i></i>Download</span>
+            <span class="sphase" id="phUp"><i></i>Upload</span>
+          </div>
+
+          <div class="speed-metrics">
+            <div><b><span id="spPing">—</span><span class="u">ms</span></b><small>Ping</small></div>
+            <div><b><span id="spJitter">—</span><span class="u">ms</span></b><small>Jitter</small></div>
+            <div><b><span id="spDown">—</span><span class="u">Mbps</span></b><small>Download</small></div>
+            <div><b><span id="spUp">—</span><span class="u">Mbps</span></b><small>Upload</small></div>
+          </div>
+
+          <button class="btn-speed" id="speedStartBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="m12 13.8 4.2-4.2"/><circle cx="12" cy="14.2" r="1.7"/></svg>
+            <span id="speedBtnText">Speed test shuru karein</span>
+          </button>
+          <div class="speed-progress"><i id="speedProg"></i></div>
+
+          <div class="speed-result" id="speedResult" hidden>
+            <span class="sr-badge" id="srBadge">Achha</span>
+            <div class="sr-text"><b id="srTitle">—</b><span id="srDesc">—</span></div>
+          </div>
+          <p class="speed-note">Preview: test simulated hai (5–6 sec) — result chune hue band/lock ke hisaab se dikhta hai. Asli app me live network test hoga.</p>
+        </section>
+
+        <!-- history -->
+        <section class="card">
+          <div class="card-head">
+            <span class="badge blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.3l2.8 1.7"/></svg>
+            </span>
+            <div class="grow">
+              <h3>Speed history</h3>
+              <p class="sub">Is device ke results · band ke saath</p>
+            </div>
+            <button class="link-btn" id="clearHistoryBtn">Clear</button>
+          </div>
+          <div id="speedHistory" style="margin-top:6px"></div>
+        </section>
+
+        <!-- band comparison -->
+        <section class="card">
+          <div class="card-head">
+            <span class="badge violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>
+            </span>
+            <div class="grow">
+              <h3>Band comparison</h3>
+              <p class="sub">Har band ka best download speed</p>
+            </div>
+          </div>
+          <div id="bandCompare" style="margin-top:8px"></div>
+          <p class="hint">Home me band badal kar har band par ek test chalayein — app yaad rakhegi ki aapke liye kaunsa band best hai.</p>
+        </section>
+
+        <!-- options -->
+        <section class="card speed-opts">
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Test duration</span>
+              <span class="acc-right"><span class="val" id="durVal">10 sec</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="chips" id="durChips">
+                <button class="chip active" data-dur="10">10s</button>
+                <button class="chip" data-dur="15">15s</button>
+                <button class="chip" data-dur="30">30s</button>
+              </div>
+              <p class="hint">Asli test itni der chalega. Preview me jaldi simulate hota hai.</p>
+            </div>
+          </div>
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Test type</span>
+              <span class="acc-right"><span class="val" id="typeVal">Download + Upload</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="chips" id="typeChips">
+                <button class="chip active" data-type="both">Download + Upload</button>
+                <button class="chip" data-type="down">Download only</button>
+              </div>
+              <p class="hint">Upload test data kharch karta hai — sirf download speed chahiye to Download only.</p>
+            </div>
+          </div>
+          <div class="acc">
+            <button class="acc-head" aria-expanded="false">
+              <span>Auto-test on band change</span>
+              <span class="acc-right"><span class="val" id="autoTestVal">Off</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+            </button>
+            <div class="acc-panel">
+              <div class="row-between">
+                <span class="rt">Band lock badalte hi test shuru</span>
+                <button class="switch sm" id="autoTestSwitch" role="switch" aria-checked="false" aria-label="Auto-test on band change"><span></span></button>
+              </div>
+              <p class="hint">n28 → n78 switch karte hi app khud Speed Test chala degi aur Band comparison update karegi.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= GUIDE ================= -->
+      <section class="tab" id="tab-guide">
+        <div class="apphead">
+          <div class="appicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M9 8h6M9 11.5h4"/></svg>
+          </div>
+          <div class="tt"><h1>Guide</h1><div class="st"><i></i>Aapke phone ke liye steps</div></div>
+        </div>
+
+        <section class="card guide-card">
+          <h3>Shizuku setup</h3>
+          <div class="step"><span class="num">1</span><p>Shizuku app install karke <b>Wireless debugging</b> (ya root) method se start karein.</p></div>
+          <div class="step"><span class="num">2</span><p>5G Band Pilot me Shizuku permission <b>Allow all the time</b> grant karein.</p></div>
+          <div class="step"><span class="num">3</span><p>App ke header me <b>Shizuku connected</b> dikhna chahiye. Phir mode buttons kaam karenge.</p></div>
+        </section>
+
+        <section class="card guide-card">
+          <h3>Band lock (Shizuku)</h3>
+          <div class="step"><span class="num">1</span><p>Band Lock card me jis band ka toggle <b>ON</b> karein — Shizuku se modem ki <b>system selection channels</b> par wahi band lock ho jata hai (readback verified). Ek saath <b>4 band tak</b>; sab OFF ya <b>Auto</b> = original bands wapas.</p></div>
+          <div class="step"><span class="num">2</span><p><b>Channel lock</b> bhi kaam karta hai: sirf ek 5G band ON ho to exact ARFCN (n28 = 156510, n78 = 634080) pin hota hai. <b>Auto / LTE only / NR only</b> modes bhi isi path se switch hote hain.</p></div>
+          <div class="step"><span class="num">3</span><p>Ek waqt me sirf ek band-lock app chalayein — NetMonster me band lock <b>off</b> rakhein warna wapas override kar dega. Signal na aaye to <b>Unlock All</b>, ya airplane toggle / network reset.</p></div>
+        </section>
+
+        <section class="card guide-card">
+          <h3>Speed test</h3>
+          <div class="step"><span class="num">1</span><p><b>Wi-Fi aur VPN off</b> karke 5G+ par rakhein — test mobile data par hota hai.</p></div>
+          <div class="step"><span class="num">2</span><p>Home me band toggles se band chunein (n28 / n78 / 4G), phir <b>Speed Test</b> tab me test chalayein.</p></div>
+          <div class="step"><span class="num">3</span><p>Har band par ek test karein — <b>Band comparison</b> me best band dikh jayega.</p></div>
+        </section>
+
+        <section class="card guide-card">
+          <h3>Phone settings me</h3>
+          <div class="step"><span class="num">1</span><p>Settings → Network &amp; internet → Jio 5G → <b>Smart 5G</b> ON karein (agar option dikhe).</p></div>
+          <div class="step"><span class="num">2</span><p>Dialer me <code>*#*#4636#*#*</code> → Phone info → Preferred network type → <b>NR/LTE/GSM/WCDMA (auto)</b> — <b>NR only mat</b> rakhein.</p></div>
+          <div class="step"><span class="num">3</span><p>Indoor me 5G kamzor lage to app ka <b>Smart Auto-Fallback</b> ON rakhein.</p></div>
+        </section>
+
+        <section class="card guide-card">
+          <h3>Band gyan — kahan best</h3>
+          <div class="band-row">
+            <span class="band-tag">n28</span>
+            <p><b>700 MHz · 10 MHz</b> — <b>Best for:</b> Gaon, travel, indoor. Deewaron ke paar behtar; aapke room me tested (ARFCN 156510, RSRP -91).</p>
+          </div>
+          <div class="band-row">
+            <span class="band-tag n78">n78</span>
+            <p><b>3500 MHz · 100 MHz</b> — <b>Best for:</b> City, stations, high speed 5G; indoor/doors kamzor.</p>
+          </div>
+          <div class="band-row">
+            <span class="band-tag b5">B5</span>
+            <p><b>850 MHz</b> — <b>Best for:</b> Gaon, train, bus — sabse lambi range (travel).</p>
+          </div>
+          <div class="band-row">
+            <span class="band-tag b3">B3</span>
+            <p><b>1800 MHz</b> — <b>Best for:</b> Towns, highways — calling (VoLTE) + stable internet balance.</p>
+          </div>
+          <div class="band-row">
+            <span class="band-tag b40">B40</span>
+            <p><b>2300 MHz</b> — <b>Best for:</b> City, station ke paas — sabse tez 4G speed, range kam.</p>
+          </div>
+          <p class="hint">Aapke phone par Jio ke usable bands bas yahi 5 hain — 2 5G (n28, n78) + 3 4G (B5, B3, B40). Band lock Shizuku se bina root kaam karta hai; safety ke liye auto-unlock ON rakhein aur NetMonster band lock off rakhein.</p>
+        </section>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="tab" id="tab-settings">
+        <div class="apphead">
+          <div class="appicon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h4M12 12h8"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="10" cy="12" r="2" transform="translate(-1 0)"/></svg>
+          </div>
+          <div class="tt"><h1>Settings</h1><div class="st"><i></i>Har setting alag accordion me</div></div>
+        </div>
+
+        <div class="set-card" data-toggle="vibrate">
+          <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#fff7ed,#fef3c7);color:#b45309">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4 9v6M20 9v6"/></svg>
+            </span>
+            <span class="set-label">Vibrate on switch</span>
+            <span class="val">On</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p>Jab auto-fallback LTE par le jaye ya 5G wapas laye, halka vibration ho.</p>
+            <div class="row-between">
+              <span class="rt">Vibration on</span>
+              <button class="switch sm on" data-sw="vibrate" role="switch" aria-checked="true" aria-label="Vibrate on switch"><span></span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#047857">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            </span>
+            <span class="set-label">Refresh interval</span>
+            <span class="val" id="refreshVal">2 sec</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p>Live signal (band, RSRP) kitni der me update ho.</p>
+            <div class="chips" id="refreshChips">
+              <button class="chip active" data-refresh="2">2s</button>
+              <button class="chip" data-refresh="5">5s</button>
+              <button class="chip" data-refresh="10">10s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#eef2ff,#ede9fe);color:#5b21b6">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.4 3 8.3 7.5 9.8 4.5-1.5 7.5-5.4 7.5-9.8V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
+            </span>
+            <span class="set-label">Shizuku permission</span>
+            <span class="val">Granted</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p>Mode switch, band info aur band lock ke liye Shizuku permission chahiye. Shizuku permission granted honi chahiye — warna mode aur band lock kaam nahi karenge.</p>
+            <button class="btn-soft" id="recheckBtn">Shizuku re-check karein</button>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#f1f5f9,#e2e8f0);color:#475569">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
+            </span>
+            <span class="set-label">About</span>
+            <span class="val">v1.0.9</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p><b>5G Band Pilot v1.0.9</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval aur Speed Test (Cloudflare/OVH mirrors, history + band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- tab bar -->
+    <nav class="tabbar" aria-label="Bottom navigation">
+      <button class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        Home
+      </button>
+      <button class="nav-btn" data-tab="speed">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 17.5a8.5 8.5 0 1 1 15.6 0"/><path d="m12 13.8 4.2-4.2"/><circle cx="12" cy="14.2" r="1.7"/></svg>
+        Speed Test
+      </button>
+      <button class="nav-btn" data-tab="guide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15.5H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/><path d="M9 8h6M9 11.5h4"/></svg>
+        Guide
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M4 12h4M12 12h8"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/><circle cx="10" cy="12" r="2"/></svg>
+        Settings
+      </button>
+    </nav>
+  </div>
+</div>
+
+<div class="footnote">Preview v5 · Shizuku system selection channels · data simulated in browser</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  var state = {
+    mode: 'auto',
+    bands: { n28:true, n78:false, b5:false, b3:false, b40:false },
+    force5g: false,
+    channelLock: true,
+    autoUnlock: true,
+    autoUnlockSec: 45,
+    registerNet: true,
+    fallback: true,
+    threshold: -100,
+    waitSec: 10,
+    recovery: true,
+    demoWeak: false,
+    inFallback: false,
+    pending: false,
+    vibrate: true,
+    refresh: 2
+  };
+  var timer = null;
+
+  /* ---------- native bridge (Android APK only; browser preview stays simulated) ---------- */
+  var NATIVE = (typeof window.Native !== 'undefined' && window.Native) ? window.Native : null;
+  var nativeTimer = null;
+  var nativeSelectionSynced = false;
+  var nativePermAsked = false;
+  var nativeLockBlocked = false;
+  var nativeWeakSince = 0;
+  var nativeFallbackAt = 0;
+  var nativeNoSignalSince = 0;
+  var nativeLastLocalChange = 0;
+  var nativeServing = null;
+  var rsrpHistory = [];
+  var speedPollTimer = null;
+  var nativeSpeedServer = '';
+  function nativeParse(s){
+    try { return JSON.parse(s); } catch(e){ return null; }
+  }
+
+  /* ---------- speed test state ---------- */
+  var sp = {
+    running: false,
+    phase: 'idle',
+    native: false,
+    duration: 10,
+    type: 'both',
+    autoTest: false,
+    raf: 0,
+    profile: null,
+    result: null,
+    history: [
+      { key:'n28', tag:'n28', down:3.1, up:null, ping:null, jitter:null, time:'23:46', note:'fast.com · actual test' }
+    ]
+  };
+
+  var NET = {
+    lte:     { rat:'4G LTE', band:'B40 · 2.3 GHz', rsrp:'-96',  sinr:'5',  pci:'300', bw:'20 MHz',  q:'Fair', qc:'fair', fill:48 },
+    b3:      { rat:'4G LTE', band:'B3 · 1800 MHz', rsrp:'-94',  sinr:'8',  pci:'212', bw:'15 MHz',  q:'Fair', qc:'fair', fill:54 },
+    b5:      { rat:'4G LTE', band:'B5 · 850 MHz',  rsrp:'-97',  sinr:'6',  pci:'118', bw:'10 MHz',  q:'Fair', qc:'fair', fill:46 },
+    n78:     { rat:'5G NR',  band:'n78 · 3.5 GHz', rsrp:'-96',  sinr:'12', pci:'833', bw:'100 MHz', q:'Fair', qc:'fair', fill:56 },
+    n28:     { rat:'5G NR',  band:'n28 · 700 MHz', rsrp:'-91',  sinr:'11', pci:'488', bw:'10 MHz',  q:'Good', qc:'good', fill:66 },
+    n28weak: { rat:'5G NR',  band:'n28 · 700 MHz', rsrp:'-108', sinr:'2',  pci:'488', bw:'10 MHz',  q:'Weak', qc:'weak', fill:24 }
+  };
+
+  /* ---------- helpers ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1700);
+  }
+
+  function nowTime(){
+    var d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+
+  function log(text, tone){
+    var wrap = $('activity');
+    var item = document.createElement('div');
+    item.className = 'act-item';
+    var dot = document.createElement('span');
+    dot.className = 'act-dot ' + (tone || '');
+    var txt = document.createElement('span');
+    txt.className = 'act-text';
+    txt.textContent = text;
+    var tm = document.createElement('span');
+    tm.className = 'act-time';
+    tm.textContent = nowTime();
+    item.appendChild(dot); item.appendChild(txt); item.appendChild(tm);
+    wrap.insertBefore(item, wrap.firstChild);
+    while (wrap.children.length > 4) wrap.removeChild(wrap.lastChild);
+  }
+
+  function haptic(){
+    if (!state.vibrate) return;
+    try { if (navigator.vibrate) navigator.vibrate(35); } catch(e){}
+  }
+  function restartNativeTimer(){
+    if (!NATIVE) return;
+    if (nativeTimer) clearInterval(nativeTimer);
+    nativeTimer = setInterval(nativeTick, Math.max(1, state.refresh || 2) * 1000);
+  }
+  function drawSpark(rsrp){
+    var el = $('rsrpSpark');
+    if (!el) return;
+    if (rsrp != null && isFinite(rsrp)) {
+      rsrpHistory.push(rsrp);
+      if (rsrpHistory.length > 40) rsrpHistory.shift();
+    }
+    if (rsrpHistory.length < 2) { el.hidden = true; return; }
+    el.hidden = false;
+    var pts = rsrpHistory.map(function(v, i){
+      var x = (i / (rsrpHistory.length - 1)) * 300;
+      var y = Math.max(2, Math.min(28, ((-70 - v) / 55) * 26 + 2));
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    var last = rsrpHistory[rsrpHistory.length - 1];
+    var col = last >= -85 ? '#34d399' : (last >= -100 ? '#fbbf24' : '#fb7185');
+    el.innerHTML = '<polyline fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>';
+  }
+
+  var BAND_ORDER = ['n28', 'n78', 'b5', 'b3', 'b40'];
+  var BAND_INFO = {
+    n28: { tag:'n28', short:'n28 · 700 (10 MHz)', rat:'5g' },
+    n78: { tag:'n78', short:'n78 · 3500 (100 MHz)', rat:'5g' },
+    b5:  { tag:'B5',  short:'B5 · 850', rat:'4g' },
+    b3:  { tag:'B3',  short:'B3 · 1800', rat:'4g' },
+    b40: { tag:'B40', short:'B40 · 2300', rat:'4g' }
+  };
+  function enabledBands(){
+    var out = [];
+    for (var i = 0; i < BAND_ORDER.length; i++) if (state.bands[BAND_ORDER[i]]) out.push(BAND_ORDER[i]);
+    return out;
+  }
+  function nrBands(){
+    return enabledBands().filter(function(k){ return BAND_INFO[k].rat === '5g'; });
+  }
+  function lteBands(){
+    return enabledBands().filter(function(k){ return BAND_INFO[k].rat === '4g'; });
+  }
+  function ltePrimary(){
+    var en = lteBands(), pri = ['b40', 'b3', 'b5'];
+    for (var i = 0; i < pri.length; i++) if (en.indexOf(pri[i]) !== -1) return pri[i];
+    return 'b40';
+  }
+  function primaryBand(){
+    var pri = ['n28', 'n78', 'b40', 'b3', 'b5'];
+    for (var i = 0; i < pri.length; i++) if (state.bands[pri[i]]) return pri[i];
+    return null;
+  }
+  function lockLabel(){
+    var en = enabledBands();
+    if (!en.length) return 'Auto';
+    return en.map(function(k){ return BAND_INFO[k].tag; }).join(' + ');
+  }
+  function lockLabelShort(){
+    var en = enabledBands();
+    if (!en.length) return 'Auto';
+    if (en.length > 2) return en.length + ' bands';
+    return en.map(function(k){ return BAND_INFO[k].tag; }).join(' + ');
+  }
+  function lockLong(){
+    var en = enabledBands();
+    if (!en.length) return 'All bands (Auto)';
+    return en.map(function(k){ return BAND_INFO[k].short; }).join(' + ');
+  }
+  function arfcnFor(b){ return b === 'n28' ? '156510' : (b === 'n78' ? '634080' : ''); }
+  /** Uses the live serving ARFCN when available so channel lock is portable across cities/phones. */
+  function liveArfcnFor(b){
+    if (NATIVE && nativeServing && nativeServing.ok && nativeServing.bandKey === b && nativeServing.arfcn) {
+      return nativeServing.arfcn;
+    }
+    return parseInt(arfcnFor(b), 10) || 0;
+  }
+  function chanEligible(){
+    var nr = nrBands();
+    return nr.length === 1 ? nr[0] : null;
+  }
+  function netForLte(k){ return k === 'b3' ? NET.b3 : (k === 'b5' ? NET.b5 : NET.lte); }
+  function netForPrimary(p){
+    if (p === 'n28') return NET.n28;
+    if (p === 'n78') return NET.n78;
+    if (p === 'b40') return NET.lte;
+    if (p === 'b3') return NET.b3;
+    if (p === 'b5') return NET.b5;
+    return NET.n78;
+  }
+  function lockSummaryText(){
+    var en = enabledBands();
+    if (!en.length) return 'Koi band locked nahi — Auto: phone sab bands use kar sakta hai (unlocked).';
+    var nr = nrBands().length, lte = lteBands().length;
+    var s = 'Locked: ' + lockLabel() + '. ';
+    if (nr && lte) {
+      s += state.force5g
+        ? '5G + 4G bands locked; Force 5G only ON — phone sirf 5G use karega.'
+        : '5G + 4G bands locked — dono allowed; weak 5G par LTE fallback milega.';
+    } else if (nr) {
+      s += state.force5g
+        ? '5G band locked; Force 5G only ON — LTE fallback band (signal na mile to no service).'
+        : '5G band locked; LTE fallback allowed (weak 5G par LTE par gir jayega).';
+    } else {
+      s += 'Sirf 4G bands locked — 5G off, phone LTE par rahega.';
+    }
+    return s;
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var d, note = '', warn = '', noteCls = '';
+    var fallbackActive = state.inFallback && state.fallback && state.mode === 'auto';
+    var prim = primaryBand();
+    var nr = nrBands();
+    var chanBand = chanEligible();
+    var chanOn = !!(state.channelLock && chanBand);
+
+    if (state.mode === 'lte') {
+      d = netForLte(ltePrimary());
+      note = 'Mode: LTE only · 5G off';
+    } else if (fallbackActive) {
+      d = NET.lte;
+      note = 'Smart fallback active · LTE par (lock hold)';
+      noteCls = ' active-fb';
+    } else if (state.mode === 'nr') {
+      if (state.demoWeak) {
+        d = NET.n28weak;
+        warn = 'NR only me weak signal par fallback nahi milega — Auto recommended.';
+      } else if (prim === 'n28') {
+        d = NET.n28;
+      } else {
+        d = NET.n78;
+        warn = 'NR only me data stall ho sakta hai — Auto recommended.';
+      }
+      note = 'Mode: NR only · 5G only';
+    } else if (state.demoWeak && nr.length > 0) {
+      if (state.fallback) {
+        d = NET.n28weak;
+        note = 'Mode: Auto · n28 kamzor (-108 dBm)';
+        warn = 'n28 kamzor — fallback trigger ho raha hai…';
+      } else {
+        d = NET.lte;
+        note = 'Mode: Auto · Lock: ' + lockLabel() + ' · Serving: LTE B40 (5G fallback)';
+        warn = 'n28 kamzor — phone LTE (B40) par gira hai. Smart Auto-Fallback OFF hai: 5G wapas lane ke liye fallback ON ya Unlock All karein.';
+      }
+    } else {
+      d = netForPrimary(prim);
+      note = 'Mode: Auto · Lock: ' + (prim ? lockLabel() : 'Auto (all bands)');
+      if (chanOn) note += ' · ARFCN ' + arfcnFor(chanBand);
+      if (state.force5g && nr.length) note += ' · 5G only';
+      if (!prim) warn = '';
+    }
+
+    // In the real app the hero always reflects the modem's live serving cell, not simulated numbers.
+    if (NATIVE && nativeServing && nativeServing.ok && !state.demoWeak) {
+      var nq = nativeServing.noSignal
+        ? { q:'No signal', qc:'weak', fill:0 }
+        : (nativeQuality(nativeServing.rsrp) || { q:'—', qc:'weak', fill:0 });
+      d = {
+        rat: nativeServing.rat || '—',
+        band: nativeServing.bandLabel || '—',
+        rsrp: nativeServing.rsrp != null ? String(nativeServing.rsrp) : '—',
+        sinr: nativeServing.sinr != null ? String(nativeServing.sinr) : '—',
+        pci: nativeServing.pci != null ? String(nativeServing.pci) : '—',
+        bw: nativeServing.bw || '—',
+        q: nq.q, qc: nq.qc, fill: nq.fill
+      };
+      if (nr.length > 0 && nativeServing.tech === 'lte') {
+        note += ' · Serving: ' + (nativeServing.bandLabel || '4G LTE') + ' (5G fallback)';
+        warn = state.fallback
+          ? 'n28 kamzor — modem LTE par hai; Smart Auto-Fallback 5G wapas laane ki koshish karega.'
+          : 'n28 kamzor — phone LTE (' + (nativeServing.bandLabel || 'B40') + ') par gira hai. Smart Auto-Fallback OFF hai: 5G wapas lane ke liye fallback ON ya Unlock All karein.';
+      }
+    }
+
+    $('rat').textContent = d.rat;
+    $('bandPill').textContent = d.band;
+    $('mRsrp').textContent = d.rsrp;
+    $('mSinr').textContent = d.sinr;
+    $('mPci').textContent = d.pci;
+    $('mBw').textContent = d.bw;
+
+    var qb = $('qBadge');
+    qb.textContent = d.q;
+    qb.className = 'q-badge ' + d.qc;
+    var qf = $('qFill');
+    qf.className = 'q-fill ' + d.qc;
+    qf.style.width = d.fill + '%';
+
+    var mn = $('modeNote');
+    mn.textContent = note;
+    mn.className = 'mode-note' + noteCls;
+
+    var w = $('warn');
+    if (warn) { w.hidden = false; w.textContent = warn; } else { w.hidden = true; }
+    var servingFallback = !!(NATIVE && nativeServing && nativeServing.ok && !state.demoWeak
+        && nr.length > 0 && nativeServing.tech === 'lte');
+    var retryBtn = $('retry5gBtn');
+    if (retryBtn) retryBtn.hidden = !servingFallback;
+    drawSpark(null);
+
+    /* RAT mode tiles */
+    var tiles = document.querySelectorAll('.mode');
+    for (var i = 0; i < tiles.length; i++) {
+      var on = tiles[i].dataset.mode === state.mode;
+      tiles[i].classList.toggle('active', on);
+      tiles[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+
+    /* band toggles */
+    var bRows = document.querySelectorAll('.bt-row');
+    for (var j = 0; j < bRows.length; j++) {
+      var bkey = bRows[j].dataset.band;
+      var bon = !!state.bands[bkey];
+      bRows[j].classList.toggle('on', bon);
+      bRows[j].setAttribute('aria-checked', bon ? 'true' : 'false');
+      var bsw = bRows[j].querySelector('.switch');
+      if (bsw) bsw.classList.toggle('on', bon);
+    }
+    var isAuto = enabledBands().length === 0;
+    var autoTile = $('autoTile');
+    autoTile.classList.toggle('active', isAuto);
+    autoTile.setAttribute('aria-pressed', isAuto ? 'true' : 'false');
+    $('autoState').textContent = isAuto ? 'Active' : 'Off';
+    $('lockActivePill').textContent = lockLabelShort();
+    var canForce = nr.length > 0 || (!!NATIVE && nativeLockBlocked);
+    var lsum = $('lockSummary');
+    lsum.textContent = lockSummaryText();
+    lsum.className = 'lock-summary' + ((state.force5g && canForce) ? ' warn' : '');
+
+    /* force 5g only */
+    var f5 = $('forceSwitch');
+    f5.classList.toggle('on', state.force5g && canForce);
+    f5.setAttribute('aria-checked', (state.force5g && canForce) ? 'true' : 'false');
+    f5.style.opacity = canForce ? '1' : '.4';
+    $('forceVal').textContent = !canForce ? 'N/A' : (state.force5g ? 'On' : 'Off');
+    $('forceHint').textContent = canForce
+      ? (nr.length
+          ? 'Off = weak 5G par phone LTE par gir jayega (recommended). On = NR only; signal na mile to "no service" ho sakta hai.'
+          : 'Band lock blocked hai, par Force 5G only (NR only) Android mode se kaam karta hai — signal na mile to "no service" ho sakta hai.')
+      : 'Pehle koi 5G band (n28 ya n78) ON karein — sirf 4G bands locked hone par Force 5G only lagu nahi hota.';
+
+    /* channel lock */
+    var chanAllowed = !!chanBand;
+    var cs = $('chanSwitch');
+    cs.classList.toggle('on', state.channelLock && chanAllowed);
+    cs.setAttribute('aria-checked', (state.channelLock && chanAllowed) ? 'true' : 'false');
+    cs.style.opacity = chanAllowed ? '1' : '.4';
+    $('chanVal').textContent = (state.channelLock && chanAllowed) ? 'On' : 'Off';
+    var chanArfcn = chanAllowed ? liveArfcnFor(chanBand) : 0;
+    $('chanHint').textContent = chanAllowed
+      ? (chanBand + ' = ARFCN ' + chanArfcn
+          + (NATIVE && nativeServing && nativeServing.ok && nativeServing.bandKey === chanBand && nativeServing.arfcn
+              ? ' (live serving channel se auto)' : ' (default)')
+          + ' pin hoga.')
+      : (nr.length === 0
+          ? 'Channel lock ke liye koi 5G band (n28 ya n78) ON karein.'
+          : 'Channel lock ek waqt me sirf ek 5G band par lagta hai — n28 ya n78 me se ek OFF karein.');
+
+    /* auto unlock */
+    var au = $('autoUnlockSwitch');
+    au.classList.toggle('on', state.autoUnlock);
+    au.setAttribute('aria-checked', state.autoUnlock ? 'true' : 'false');
+    $('autoUnlockVal').textContent = state.autoUnlock ? state.autoUnlockSec + ' sec' : 'Off';
+    var uChips = document.querySelectorAll('#unlockTimeChips .chip');
+    for (var k = 0; k < uChips.length; k++) {
+      uChips[k].classList.toggle('active', parseInt(uChips[k].dataset.ut, 10) === state.autoUnlockSec);
+    }
+
+    /* register network */
+    var rg = $('regSwitch');
+    rg.classList.toggle('on', state.registerNet);
+    rg.setAttribute('aria-checked', state.registerNet ? 'true' : 'false');
+    $('regVal').textContent = state.registerNet ? 'Jio · 405 858' : 'Off';
+
+    /* smart fallback */
+    var fbUnavailable = !!(NATIVE && nativeLockBlocked);
+    var fs = $('fallbackSwitch');
+    fs.classList.toggle('on', state.fallback && !fbUnavailable);
+    fs.setAttribute('aria-checked', (state.fallback && !fbUnavailable) ? 'true' : 'false');
+    fs.disabled = fbUnavailable;
+    fs.style.opacity = fbUnavailable ? '.4' : '1';
+    $('fallbackSub').textContent = fbUnavailable
+      ? 'Motorola firmware — band lock blocked, fallback unavailable'
+      : (state.mode === 'auto'
+          ? (state.fallback
+              ? (prim === 'n28' ? 'Weak n28 → LTE → n28 wapas' : 'Weak 5G → LTE → 5G wapas')
+              : 'Off — manual mode switch')
+          : 'Sirf Auto mode me active');
+
+    var rs = $('recoverySwitch');
+    rs.classList.toggle('on', state.recovery);
+    rs.setAttribute('aria-checked', state.recovery ? 'true' : 'false');
+    $('recVal').textContent = state.recovery ? 'Auto' : 'Manual';
+
+    $('thVal').textContent = state.threshold + ' dBm';
+    $('waitVal').textContent = state.waitSec + ' sec';
+
+    /* demo strip + button */
+    var strip = $('demoStrip');
+    var stripTxt = $('demoStripText');
+    var btn = $('demoBtn');
+    var btnTxt = $('demoBtnText');
+
+    if (state.pending) {
+      strip.hidden = false;
+      strip.className = 'demo-strip';
+      stripTxt.textContent = state.inFallback
+        ? 'Recovery wait chal raha hai… (preview: 0.8s)'
+        : 'Fallback wait ' + state.waitSec + 's… (preview: 1.2s)';
+    } else if (state.demoWeak) {
+      strip.hidden = false;
+      if (state.inFallback && state.fallback && state.mode === 'auto') {
+        strip.className = 'demo-strip ok';
+        stripTxt.textContent = 'Smart fallback active — ab LTE B40 par hai. Signal strong karke recovery dekhein.';
+      } else {
+        strip.className = 'demo-strip';
+        stripTxt.textContent = state.mode === 'nr'
+          ? 'Demo weak n28 (-108 dBm) — NR only me fallback skip hota hai.'
+          : (state.fallback ? 'Demo weak n28 (-108 dBm)' : 'Demo weak n28 (-108 dBm) — fallback off hai');
+      }
+    } else {
+      strip.hidden = true;
+    }
+
+    btn.disabled = state.pending;
+    btn.classList.toggle('weak', state.demoWeak && !state.pending);
+    btnTxt.textContent = state.pending ? 'Simulating…' : (state.demoWeak ? 'Simulate strong 5G' : 'Simulate weak 5G');
+
+    renderSpeedConn();
+  }
+
+  /* ---------- speed test ---------- */
+  var GAUGE_LEN = Math.PI * 84;
+  var GAUGE_MAX = 300;
+  var GAUGE_TICKS = [0, 1, 5, 10, 25, 50, 100, 300];
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function gaugeFrac(v){
+    if (!(v > 0)) return 0;
+    return Math.min(1, Math.log10(1 + v) / Math.log10(1 + GAUGE_MAX));
+  }
+  function gaugePoint(frac, r){
+    var a = Math.PI * (1 - frac);
+    return { x: 110 + r * Math.cos(a), y: 112 - r * Math.sin(a) };
+  }
+  function buildGaugeTicks(){
+    var g = $('gaugeTicks');
+    if (!g) return;
+    GAUGE_TICKS.forEach(function(t){
+      var f = gaugeFrac(t);
+      var a = gaugePoint(f, 72), b = gaugePoint(f, 76.5), l = gaugePoint(f, 59);
+      var line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', a.x.toFixed(1)); line.setAttribute('y1', a.y.toFixed(1));
+      line.setAttribute('x2', b.x.toFixed(1)); line.setAttribute('y2', b.y.toFixed(1));
+      line.setAttribute('stroke', '#cbd5e1'); line.setAttribute('stroke-width', '1.5');
+      line.setAttribute('stroke-linecap', 'round');
+      g.appendChild(line);
+      var txt = document.createElementNS(SVG_NS, 'text');
+      txt.setAttribute('x', l.x.toFixed(1)); txt.setAttribute('y', (l.y + 3).toFixed(1));
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '8.5'); txt.setAttribute('font-weight', '700');
+      txt.setAttribute('fill', '#94a3b8');
+      txt.textContent = String(t);
+      g.appendChild(txt);
+    });
+  }
+  function setGauge(v){
+    var arc = $('gaugeArc');
+    var f = gaugeFrac(v);
+    arc.style.strokeDasharray = String(GAUGE_LEN);
+    arc.style.strokeDashoffset = String(GAUGE_LEN * (1 - f));
+    var p = gaugePoint(f, 84);
+    var k = $('gaugeKnob');
+    k.setAttribute('cx', p.x.toFixed(1));
+    k.setAttribute('cy', p.y.toFixed(1));
+  }
+  function setReadout(val, unit, stateTxt, cls){
+    $('speedVal').textContent = val;
+    $('speedUnit').textContent = unit;
+    var s = $('speedState');
+    s.textContent = stateTxt;
+    s.className = 'gauge-state' + (cls ? ' ' + cls : '');
+  }
+  function paintPhases(active, done){
+    var map = { ping:'phPing', down:'phDown', up:'phUp' };
+    ['ping', 'down', 'up'].forEach(function(k){
+      var el = $(map[k]);
+      var isSkip = (k === 'up' && sp.type === 'down');
+      el.className = 'sphase' + (isSkip ? ' skip' : '')
+        + (active === k ? ' active' : '')
+        + (done && !isSkip ? ' done' : '');
+    });
+  }
+  function fmtSpeed(v){
+    if (v == null) return '—';
+    return v >= 100 ? String(Math.round(v)) : v.toFixed(1);
+  }
+
+  function lteProfile(k){
+    if (k === 'b3') return { key:'lte', tag:'B3', label:'4G LTE · B3 · 1800 MHz', short:'LTE B3', down:26, up:8, ping:38, jitter:8 };
+    if (k === 'b5') return { key:'lte', tag:'B5', label:'4G LTE · B5 · 850 MHz', short:'LTE B5', down:13, up:5, ping:46, jitter:11 };
+    return { key:'lte', tag:'B40', label:'4G LTE · B40 · 2.3 GHz', short:'LTE B40', down:40, up:11, ping:34, jitter:6 };
+  }
+  function n78Profile(){
+    return { key:'n78', tag:'n78', label:'5G NR · n78 · 3.5 GHz', short:'n78 · 3.5 GHz', down:150, up:42, ping:19, jitter:4 };
+  }
+  function speedProfile(){
+    if (state.mode === 'lte') return lteProfile(ltePrimary());
+    if (state.inFallback && state.fallback && state.mode === 'auto') return lteProfile('b40');
+    if (state.demoWeak && nrBands().length > 0) {
+      return { key:'n28', tag:'n28', label:'5G NR · n28 · 700 MHz (weak)', short:'n28 · weak', down:2.3, up:0.6, ping:88, jitter:22 };
+    }
+    var prim = primaryBand();
+    if (prim === 'n28') return { key:'n28', tag:'n28', label:'5G NR · n28 · 700 MHz', short:'n28 · 700 MHz', down:22, up:6.2, ping:38, jitter:9 };
+    if (prim === 'n78') return n78Profile();
+    if (prim === 'b40' || prim === 'b3' || prim === 'b5') return lteProfile(prim);
+    return n78Profile();
+  }
+
+  /** Tags results with the actual serving band reported by the modem, not the intended lock. */
+  function liveSpeedProfile(){
+    if (!NATIVE || !nativeServing || !nativeServing.ok || state.demoWeak) return null;
+    var bk = nativeServing.bandKey;
+    if (bk === 'n28') return { key:'n28', tag:'n28', short:'n28 · 700 MHz', down:22, up:6.2, ping:38, jitter:9 };
+    if (bk === 'n78') return n78Profile();
+    if (bk === 'b5' || bk === 'b3' || bk === 'b40') return lteProfile(bk);
+    return null;
+  }
+  function saveSpeedHistory(){
+    try { localStorage.setItem('bandpilot_speed_history_v1', JSON.stringify(sp.history.slice(0, 8))); } catch(e){}
+  }
+  function loadSpeedHistory(){
+    try {
+      var raw = localStorage.getItem('bandpilot_speed_history_v1');
+      if (!raw) return;
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) sp.history = arr.slice(0, 8);
+    } catch(e){}
+  }
+
+  function renderSpeedConn(){
+    if (sp.running) return;
+    var prof = speedProfile();
+    $('speedConnText').textContent = prof.label;
+    $('speedHeadSub').textContent = prof.short + ' par test';
+    var dotCls = '';
+    if (prof.key === 'lte') dotCls = ' amber';
+    else if (prof.ping > 70) dotCls = ' red';
+    $('speedConn').className = 'speed-conn' + dotCls;
+  }
+
+  function speedRating(down, prof){
+    if (down >= 100) return { cls:'good', badge:'Bahut badhiya', tone:'green',
+      desc:'4K streaming, bade downloads aur hotspot — sab ke liye kaafi.' };
+    if (down >= 25) return { cls:'good', badge:'Achha', tone:'green',
+      desc:'HD video, calls aur normal browsing ke liye kaafi.' };
+    if (down >= 8) return { cls:'mid', badge:'Theek hai', tone:'amber',
+      desc:'Browsing/WhatsApp theek chalega; video par buffer ho sakta hai.' };
+    return { cls:'low', badge:'Dheema', tone:'red',
+      desc: prof.key === 'n28'
+        ? 'n28 slow lag raha hai — n78 ya Auto try karein (khidki/balcony ke paas).'
+        : 'Signal weak lag raha hai — band badal kar ya khidki ke paas test karein.' };
+  }
+
+  function randomizeProfile(prof){
+    var d = prof.down * (0.86 + Math.random() * 0.28);
+    var u = prof.up * (0.82 + Math.random() * 0.36);
+    return {
+      down: Math.round(d * 10) / 10,
+      up: Math.round(u * 10) / 10,
+      ping: Math.max(1, Math.round(prof.ping * (0.9 + Math.random() * 0.2))),
+      jitter: Math.max(0, Math.round(prof.jitter * (0.7 + Math.random() * 0.6)))
+    };
+  }
+
+  function startSpeedTest(auto){
+    if (sp.running) return;
+    if (NATIVE && NATIVE.speedStart) { startNativeSpeedTest(auto); return; }
+    $('speedResult').hidden = true;
+    sp.native = false; sp.nativeResult = false;
+    var prof = speedProfile();
+    var res = randomizeProfile(prof);
+    var T = {
+      ping: 700,
+      down: 2400 + sp.duration * 40,
+      up: sp.type === 'both' ? 1800 : 0
+    };
+    var total = T.ping + T.down + T.up;
+    var t0 = performance.now();
+
+    sp.running = true;
+    sp.phase = 'ping';
+    sp.profile = prof;
+    sp.result = null;
+
+    $('spPing').textContent = '—'; $('spJitter').textContent = '—';
+    $('spDown').textContent = '—'; $('spUp').textContent = '—';
+    $('speedStartBtn').classList.add('stop');
+    $('speedBtnText').textContent = 'Test rok dein';
+    $('speedProg').style.width = '0%';
+    setGauge(0);
+    paintPhases('ping', false);
+    setReadout('0', 'ms', 'Ping check ho raha hai…', 'live');
+    if (auto) toast('Auto-test: ' + prof.short);
+    log('Speed test shuru · ' + prof.short, 'blue');
+
+    function frame(now){
+      if (!sp.running) return;
+      var el = now - t0;
+
+      if (el < T.ping) {
+        var pp = el / T.ping;
+        setReadout(String(Math.max(1, Math.round(res.ping * (0.4 + 0.6 * pp)))), 'ms', 'Ping check ho raha hai…', 'live');
+        $('speedProg').style.width = (pp * T.ping / total * 100).toFixed(1) + '%';
+      } else if (el < T.ping + T.down) {
+        if (sp.phase !== 'down') {
+          sp.phase = 'down';
+          paintPhases('down', false);
+          $('spPing').textContent = String(res.ping);
+          $('spJitter').textContent = String(res.jitter);
+        }
+        var pd = (el - T.ping) / T.down;
+        var ramp = 1 - Math.exp(-4.2 * pd);
+        var wobble = 1 + 0.05 * Math.sin(pd * 21) * (1 - pd);
+        var v = pd > 0.92 ? res.down : res.down * Math.min(1, ramp * wobble);
+        setGauge(v);
+        setReadout(fmtSpeed(v), 'Mbps', 'Download test chal raha hai…', 'live');
+        $('spDown').textContent = fmtSpeed(v);
+        $('speedProg').style.width = ((T.ping + (el - T.ping)) / total * 100).toFixed(1) + '%';
+      } else if (T.up && el < total) {
+        if (sp.phase !== 'up') {
+          sp.phase = 'up';
+          paintPhases('up', false);
+          $('spDown').textContent = fmtSpeed(res.down);
+          $('spUp').textContent = '0.0';
+        }
+        var pu = (el - T.ping - T.down) / T.up;
+        var rampU = 1 - Math.exp(-4 * pu);
+        var wobbleU = 1 + 0.05 * Math.sin(pu * 17) * (1 - pu);
+        var vu = pu > 0.92 ? res.up : res.up * Math.min(1, rampU * wobbleU);
+        setGauge(vu);
+        setReadout(fmtSpeed(vu), 'Mbps', 'Upload test chal raha hai…', 'live');
+        $('spUp').textContent = fmtSpeed(vu);
+        $('speedProg').style.width = ((T.ping + T.down + (el - T.ping - T.down)) / total * 100).toFixed(1) + '%';
+      } else {
+        finishSpeedTest(res);
+        return;
+      }
+      sp.raf = requestAnimationFrame(frame);
+    }
+    sp.raf = requestAnimationFrame(frame);
+  }
+
+  function finishSpeedTest(res){
+    var prof = liveSpeedProfile() || sp.profile;
+    sp.running = false;
+    sp.raf = 0;
+    sp.phase = 'done';
+    var upVal = sp.type === 'both' ? res.up : null;
+    sp.result = {
+      key: prof.key, tag: prof.tag, down: res.down, up: upVal,
+      ping: res.ping, jitter: res.jitter, time: nowTime(), note: sp.nativeResult ? ('live · ' + (nativeSpeedServer || 'cloudflare')) : 'simulated'
+    };
+
+    $('speedStartBtn').classList.remove('stop');
+    $('speedBtnText').textContent = 'Dobara test karein';
+    $('speedProg').style.width = '100%';
+    setGauge(res.down);
+    setReadout(fmtSpeed(res.down), 'Mbps', 'Download · ' + prof.short, 'ok');
+    $('spPing').textContent = String(res.ping);
+    $('spJitter').textContent = String(res.jitter);
+    $('spDown').textContent = fmtSpeed(res.down);
+    $('spUp').textContent = upVal != null ? fmtSpeed(upVal) : '—';
+    paintPhases('', true);
+
+    var r = speedRating(res.down, prof);
+    var box = $('speedResult');
+    box.hidden = false;
+    box.className = 'speed-result ' + r.cls;
+    $('srBadge').textContent = r.badge;
+    $('srTitle').textContent = fmtSpeed(res.down) + ' Mbps ↓'
+      + (upVal != null ? ' · ' + fmtSpeed(upVal) + ' Mbps ↑' : '')
+      + ' · ' + prof.short;
+    $('srDesc').textContent = r.desc;
+
+    sp.history.unshift(sp.result);
+    if (sp.history.length > 8) sp.history.length = 8;
+    saveSpeedHistory();
+    renderSpeedHistory();
+
+    log('Speed test: ' + fmtSpeed(res.down) + ' Mbps ↓'
+      + (upVal != null ? ' · ' + fmtSpeed(upVal) + ' ↑' : '')
+      + ' · ' + res.ping + ' ms (' + prof.short + ')', r.tone);
+    toast('Speed test poora: ' + fmtSpeed(res.down) + ' Mbps ↓');
+  }
+
+  function stopSpeedTest(){
+    if (!sp.running) return;
+    if (NATIVE && sp.native) {
+      try { NATIVE.speedCancel(); } catch(e){}
+      if (speedPollTimer) { clearInterval(speedPollTimer); speedPollTimer = null; }
+      sp.native = false;
+    }
+    sp.running = false;
+    if (sp.raf) cancelAnimationFrame(sp.raf);
+    sp.raf = 0;
+    sp.phase = 'idle';
+    sp.result = null;
+    $('speedStartBtn').classList.remove('stop');
+    $('speedBtnText').textContent = 'Dobara test karein';
+    $('speedProg').style.width = '0%';
+    $('speedResult').hidden = true;
+    $('spPing').textContent = '—'; $('spJitter').textContent = '—';
+    $('spDown').textContent = '—'; $('spUp').textContent = '—';
+    setGauge(0);
+    setReadout('0', 'Mbps', 'Test roka gaya', '');
+    paintPhases('', false);
+    log('Speed test stop kiya gaya', 'muted');
+    toast('Speed test stopped');
+  }
+
+  /* ---------- real speed test via Android native bridge (Cloudflare endpoint) ---------- */
+  function startNativeSpeedTest(auto){
+    var prof = speedProfile();
+    sp.running = true; sp.native = true; sp.nativeResult = false;
+    sp.phase = 'ping'; sp.profile = prof; sp.result = null;
+    $('speedResult').hidden = true;
+    $('spPing').textContent = '—'; $('spJitter').textContent = '—';
+    $('spDown').textContent = '—'; $('spUp').textContent = '—';
+    $('speedStartBtn').classList.add('stop');
+    $('speedBtnText').textContent = 'Test rok dein';
+    $('speedProg').style.width = '0%';
+    setGauge(0);
+    paintPhases('ping', false);
+    setReadout('0', 'ms', 'Ping check ho raha hai…', 'live');
+    if (auto) toast('Auto-test: ' + prof.short);
+    log('Real speed test shuru · ' + prof.short, 'blue');
+    try { NATIVE.speedStart(sp.duration, sp.type); }
+    catch(e){ sp.running = false; sp.native = false; toast('Speed test start nahi hua'); return; }
+
+    if (speedPollTimer) clearInterval(speedPollTimer);
+    speedPollTimer = setInterval(function(){
+      if (!sp.running || !sp.native) { clearInterval(speedPollTimer); speedPollTimer = null; return; }
+      var r = nativeParse(NATIVE.speedPoll());
+      if (!r) return;
+      if (r.state === 'running') {
+        if (r.phase && r.phase !== sp.phase) {
+          sp.phase = r.phase;
+          if (r.phase === 'down') { paintPhases('down', false); setReadout('0', 'Mbps', 'Download test chal raha hai…', 'live'); }
+          else if (r.phase === 'up') { paintPhases('up', false); setReadout('0', 'Mbps', 'Upload test chal raha hai…', 'live'); }
+          else if (r.phase === 'ping') { paintPhases('ping', false); }
+        }
+        if (r.ping != null) $('spPing').textContent = String(Math.round(r.ping));
+        if (r.jitter != null) $('spJitter').textContent = String(Math.round(r.jitter));
+        if (r.live != null) {
+          if (r.phase === 'up') {
+            setGauge(r.live); setReadout(fmtSpeed(r.live), 'Mbps', 'Upload test chal raha hai…', 'live');
+            $('spUp').textContent = fmtSpeed(r.live);
+          } else if (r.phase === 'down') {
+            setGauge(r.live); setReadout(fmtSpeed(r.live), 'Mbps', 'Download test chal raha hai…', 'live');
+            $('spDown').textContent = fmtSpeed(r.live);
+          }
+        }
+        if (r.progress != null) $('speedProg').style.width = Math.min(100, Math.round(r.progress * 100)) + '%';
+      } else if (r.state === 'done') {
+        clearInterval(speedPollTimer); speedPollTimer = null;
+        sp.native = false; sp.nativeResult = true;
+        sp.phase = 'done';
+        nativeSpeedServer = r.server || 'cloudflare';
+        var res = {
+          down: r.down || 0,
+          up: (r.up != null ? r.up : null),
+          ping: (r.ping != null ? Math.round(r.ping) : 0),
+          jitter: (r.jitter != null ? Math.round(r.jitter) : 0)
+        };
+        finishSpeedTest(res);
+        sp.nativeResult = false;
+      } else if (r.state === 'error' || r.state === 'idle') {
+        clearInterval(speedPollTimer); speedPollTimer = null;
+        sp.running = false; sp.native = false; sp.phase = 'idle';
+        $('speedStartBtn').classList.remove('stop');
+        $('speedBtnText').textContent = 'Dobara test karein';
+        $('speedProg').style.width = '0%';
+        setGauge(0);
+        setReadout('0', 'Mbps', 'Test fail hua', '');
+        paintPhases('', false);
+        var em = (r && r.error) ? r.error : 'Network error';
+        log('Speed test fail: ' + em, 'amber');
+        toast('Speed test fail: ' + em);
+      }
+    }, 250);
+  }
+
+  function renderSpeedHistory(){
+    var wrap = $('speedHistory');
+    wrap.innerHTML = '';
+    if (!sp.history.length) {
+      var em = document.createElement('div');
+      em.className = 'empty-note';
+      em.textContent = 'Abhi koi test nahi — upar se test chalayein.';
+      wrap.appendChild(em);
+    } else {
+      sp.history.forEach(function(h){
+        var row = document.createElement('div');
+        row.className = 'sh-item b-' + h.key;
+
+        var tag = document.createElement('span');
+        tag.className = 'band-tag' + (h.key === 'lte' ? ' lte' : '');
+        tag.textContent = h.tag;
+
+        var main = document.createElement('div');
+        main.className = 'sh-main';
+
+        var line = document.createElement('div');
+        line.className = 'sh-line';
+        var b1 = document.createElement('b'); b1.textContent = fmtSpeed(h.down);
+        line.appendChild(b1);
+        line.appendChild(document.createTextNode(' Mbps ↓'));
+        if (h.up != null) {
+          var b2 = document.createElement('b'); b2.textContent = fmtSpeed(h.up);
+          line.appendChild(document.createTextNode(' · '));
+          line.appendChild(b2);
+          line.appendChild(document.createTextNode(' Mbps ↑'));
+        }
+
+        var sub = document.createElement('div');
+        sub.className = 'sh-sub';
+        sub.textContent = h.time
+          + (h.ping != null ? ' · ping ' + h.ping + ' ms' : '')
+          + (h.jitter != null ? ' · jitter ' + h.jitter + ' ms' : '')
+          + ' · ' + h.note;
+
+        var bar = document.createElement('div');
+        bar.className = 'sh-bar';
+        var fill = document.createElement('i');
+        fill.style.width = Math.max(4, gaugeFrac(h.down) * 100).toFixed(1) + '%';
+        bar.appendChild(fill);
+
+        main.appendChild(line); main.appendChild(sub); main.appendChild(bar);
+        row.appendChild(tag); row.appendChild(main);
+        wrap.appendChild(row);
+      });
+    }
+    renderBandCompare();
+  }
+
+  function renderBandCompare(){
+    var wrap = $('bandCompare');
+    wrap.innerHTML = '';
+    var defs = [
+      { key:'n28', tag:'n28' },
+      { key:'n78', tag:'n78' },
+      { key:'lte', tag:'LTE' }
+    ];
+    defs.forEach(function(d){
+      var best = null;
+      sp.history.forEach(function(h){
+        if (h.key === d.key && (best === null || h.down > best)) best = h.down;
+      });
+      var row = document.createElement('div');
+      row.className = 'cmp-row b-' + d.key;
+
+      var tag = document.createElement('span');
+      tag.className = 'band-tag' + (d.key === 'lte' ? ' lte' : '');
+      tag.textContent = d.tag;
+
+      var bar = document.createElement('div');
+      bar.className = 'cmp-bar';
+      var fill = document.createElement('i');
+      fill.style.width = best === null ? '0%' : Math.max(4, gaugeFrac(best) * 100).toFixed(1) + '%';
+      bar.appendChild(fill);
+
+      var val = document.createElement('span');
+      val.className = 'cmp-val' + (best === null ? ' none' : '');
+      val.textContent = best === null ? '— test nahi' : fmtSpeed(best) + ' Mbps';
+
+      row.appendChild(tag); row.appendChild(bar); row.appendChild(val);
+      wrap.appendChild(row);
+    });
+  }
+
+  function triggerAutoTest(){
+    if (!sp.autoTest || sp.running) return;
+    setTimeout(function(){
+      if (!sp.autoTest || sp.running) return;
+      activateTab('speed');
+      startSpeedTest(true);
+    }, 650);
+  }
+
+  function activateTab(tab){
+    document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.tab === tab); });
+    document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('active', t.id === 'tab-' + tab); });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- speed test controls ---------- */
+  $('speedStartBtn').addEventListener('click', function(){
+    if (sp.running) stopSpeedTest();
+    else startSpeedTest(false);
+  });
+
+  document.querySelectorAll('#durChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#durChips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      sp.duration = parseInt(chip.dataset.dur, 10);
+      $('durVal').textContent = sp.duration + ' sec';
+      log('Speed test duration: ' + sp.duration + ' sec', 'muted');
+      toast('Test duration: ' + sp.duration + ' sec');
+    });
+  });
+
+  document.querySelectorAll('#typeChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#typeChips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      if (sp.running) stopSpeedTest();
+      sp.type = chip.dataset.type;
+      $('typeVal').textContent = sp.type === 'both' ? 'Download + Upload' : 'Download only';
+      paintPhases('', false);
+      log('Speed test type: ' + $('typeVal').textContent, 'muted');
+      toast('Test type: ' + $('typeVal').textContent);
+    });
+  });
+
+  $('autoTestSwitch').addEventListener('click', function(){
+    sp.autoTest = !sp.autoTest;
+    this.classList.toggle('on', sp.autoTest);
+    this.setAttribute('aria-checked', sp.autoTest ? 'true' : 'false');
+    $('autoTestVal').textContent = sp.autoTest ? 'On' : 'Off';
+    log('Auto-test on band change: ' + (sp.autoTest ? 'ON' : 'OFF'), sp.autoTest ? 'green' : 'muted');
+    toast('Auto-test on band change: ' + (sp.autoTest ? 'ON' : 'OFF'));
+  });
+
+  $('clearHistoryBtn').addEventListener('click', function(){
+    sp.history = [];
+    saveSpeedHistory();
+    renderSpeedHistory();
+    toast('Speed history clear');
+  });
+
+  /* ---------- accordions (independent, all) ---------- */
+  document.querySelectorAll('.acc-head, .set-head').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var box = btn.closest('.acc, .set-card');
+      var open = box.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  /* ---------- RAT mode tiles ---------- */
+  document.querySelectorAll('.mode').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var m = btn.dataset.mode;
+      if (m === state.mode && !state.inFallback) return;
+      if (m === 'nr' && nrBands().length === 0 && !(NATIVE && nativeLockBlocked)) {
+        toast('NR only ke liye pehle koi 5G band (n28 / n78) ON karein');
+        return;
+      }
+      var prevMode = state.mode;
+      var wasFallbackMode = state.inFallback;
+      clearTimeout(timer);
+      state.mode = m;
+      state.demoWeak = false;
+      state.inFallback = false;
+      state.pending = false;
+      if (NATIVE) {
+        var mr = nativeParse(NATIVE.setMode(nativeEffectiveMode()));
+        if (!mr || !mr.ok) {
+          state.mode = prevMode;
+          state.inFallback = wasFallbackMode;
+          render();
+          log('Mode fail: ' + ((mr && mr.error) || 'unknown'), 'amber');
+          toast('Mode fail: ' + ((mr && mr.error) || 'Shizuku/Moto error'));
+          return;
+        }
+        if (wasFallbackMode) {
+          // Leaving a temporary fallback: restore the user's full band lock on the modem.
+          var lr = nativeApplyLock(false);
+          if (!lr.ok) {
+            state.mode = prevMode;
+            state.inFallback = true;
+            render();
+            log('Fallback restore fail: ' + (lr.error || 'unknown'), 'amber');
+            toast('Fallback restore fail: ' + (lr.error || 'Shizuku/Moto error'));
+            return;
+          }
+        }
+      }
+      render();
+      nativeLastLocalChange = Date.now();
+      applyRegisterNet();
+      var label = m === 'auto' ? 'Auto' : (m === 'lte' ? 'LTE only' : 'NR only');
+      log('Mode set: ' + label, 'blue');
+      toast('Mode set: ' + label + (NATIVE ? ' (modem mode)' : ' (via Shizuku)'));
+      triggerAutoTest();
+    });
+  });
+
+  /* ---------- band toggles (toggle ON = band lock via Shizuku) ---------- */
+  function resetFallbackDemo(){
+    clearTimeout(timer);
+    state.demoWeak = false;
+    state.inFallback = false;
+    state.pending = false;
+  }
+  function nativeEffectiveMode(){
+    if (state.force5g && (nrBands().length || (NATIVE && nativeLockBlocked))) return 'nr';
+    return state.mode;
+  }
+  function setFwNote(msg){
+    var n = $('fwNote');
+    if (!n) return;
+    if (msg) {
+      var e = $('fwNoteErr');
+      if (e) e.textContent = msg;
+      n.hidden = false;
+    } else {
+      n.hidden = true;
+    }
+  }
+  function noteLockBlocked(r){
+    if (!(r && r.blocked)) return;
+    nativeLockBlocked = true;
+    setFwNote(r.error || 'ADB Shell is not allowed to call this API');
+  }
+  function nativeApplyLock(temp){
+    if (!NATIVE) return { ok: true };
+    var ch = chanEligible();
+    var payload = {
+      bands: state.bands,
+      mode: nativeEffectiveMode(),
+      temp: !!temp,
+      arfcn: (state.channelLock && ch) ? liveArfcnFor(ch) : 0
+    };
+    var r = nativeParse(NATIVE.applyLock(JSON.stringify(payload)));
+    if (r && r.ok) nativeLastLocalChange = Date.now();
+    return r || { ok: false, error: 'Native bridge ne jawab nahi diya' };
+  }
+  function onBandToggle(k){
+    var on = !state.bands[k];
+    if (on && enabledBands().length >= 4) {
+      toast('Max 4 bands ek waqt me — pehle koi ek band OFF karein');
+      return;
+    }
+    var prev = {
+      bands: { n28: state.bands.n28, n78: state.bands.n78, b5: state.bands.b5, b3: state.bands.b3, b40: state.bands.b40 },
+      force5g: state.force5g, mode: state.mode, inFallback: state.inFallback
+    };
+    resetFallbackDemo();
+    state.bands[k] = on;
+    if (!nrBands().length) {
+      state.force5g = false;
+      if (state.mode === 'nr') state.mode = 'auto';
+    }
+    if (NATIVE) {
+      var r = nativeApplyLock(false);
+      if (!r.ok) {
+        state.bands = prev.bands; state.force5g = prev.force5g; state.mode = prev.mode;
+        state.inFallback = prev.inFallback;
+        noteLockBlocked(r);
+        render();
+        log('Band lock fail: ' + (r.error || 'unknown'), 'amber');
+        toast(r.blocked ? 'Motorola firmware band lock block karta hai (Shizuku/shell UID)' : ('Lock fail: ' + (r.error || 'Shizuku/Moto error')));
+        return;
+      }
+      render();
+      applyRegisterNet();
+      var en2 = enabledBands();
+      if (r.warning) { toast(r.warning); }
+      else if (on) {
+        toast('Locked: ' + BAND_INFO[k].tag + (en2.length > 1 ? ' · total ' + en2.length + ' bands' : '') + ' · verified');
+      } else if (en2.length) {
+        toast('Unlocked: ' + BAND_INFO[k].tag + ' · Lock: ' + lockLabelShort() + ' · verified');
+      } else {
+        toast('Sab bands Auto — Unlock All (verified)');
+      }
+      log((on ? 'Band lock ON: ' : 'Band lock OFF: ') + BAND_INFO[k].short + ' · ' + lockLong() + (r.warning ? ' · ' + r.warning : ' · modem verified'), on ? 'green' : 'blue');
+      triggerAutoTest();
+      return;
+    }
+    render();
+    var en = enabledBands();
+    if (on) {
+      var ch = chanEligible();
+      log('Band lock ON: ' + BAND_INFO[k].short + (en.length > 1 ? ' · total ' + en.length + ' bands' : ''), 'green');
+      toast('Locked: ' + BAND_INFO[k].tag
+        + (ch && state.channelLock ? ' · ARFCN ' + arfcnFor(ch) : '') + ' (Shizuku)');
+    } else if (en.length) {
+      log('Band lock OFF: ' + BAND_INFO[k].short + ' · ab: ' + lockLabel(), 'blue');
+      toast('Unlocked: ' + BAND_INFO[k].tag + ' · Lock: ' + lockLabelShort());
+    } else {
+      log('Band lock OFF: ' + BAND_INFO[k].short + ' — sab Auto (unlocked)', 'blue');
+      toast('Sab bands Auto — Unlock All');
+    }
+    triggerAutoTest();
+  }
+  document.querySelectorAll('.bt-row').forEach(function(btn){
+    btn.addEventListener('click', function(){ onBandToggle(btn.dataset.band); });
+  });
+
+  /* ---------- auto (all bands unlocked) ---------- */
+  $('autoTile').addEventListener('click', function(){
+    if (!enabledBands().length) {
+      toast('Pehle se Auto hai — koi band locked nahi');
+      return;
+    }
+    var prev = {
+      bands: { n28: state.bands.n28, n78: state.bands.n78, b5: state.bands.b5, b3: state.bands.b3, b40: state.bands.b40 },
+      force5g: state.force5g, mode: state.mode, inFallback: state.inFallback
+    };
+    resetFallbackDemo();
+    BAND_ORDER.forEach(function(k){ state.bands[k] = false; });
+    state.force5g = false;
+    if (state.mode === 'nr') state.mode = 'auto';
+    if (NATIVE) {
+      var r = nativeApplyLock(false);
+      if (!r.ok) {
+        state.bands = prev.bands; state.force5g = prev.force5g; state.mode = prev.mode;
+        state.inFallback = prev.inFallback;
+        noteLockBlocked(r);
+        render();
+        log('Auto fail: ' + (r.error || 'unknown'), 'amber');
+        toast('Unlock fail: ' + (r.error || 'Shizuku/Moto error'));
+        return;
+      }
+      render();
+      log('Auto — sab bands unlocked (all bands) · modem verified', 'blue');
+      toast(r.warning || 'Auto — sab bands unlocked (verified)');
+      triggerAutoTest();
+      return;
+    }
+    render();
+    log('Auto — sab bands unlocked (all bands)', 'blue');
+    toast('Auto — sab bands unlocked');
+    triggerAutoTest();
+  });
+
+  /* ---------- unlock all ---------- */
+  $('unlockAllBtn').addEventListener('click', function(){
+    var prev = {
+      bands: { n28: state.bands.n28, n78: state.bands.n78, b5: state.bands.b5, b3: state.bands.b3, b40: state.bands.b40 },
+      force5g: state.force5g, mode: state.mode
+    };
+    if (NATIVE) {
+      var r = nativeParse(NATIVE.unlockAll());
+      if (!r || !r.ok) {
+        noteLockBlocked(r);
+        render();
+        log('Unlock all fail: ' + ((r && r.error) || 'unknown'), 'amber');
+        toast('Unlock all fail: ' + ((r && r.error) || 'Shizuku/Moto error'));
+        return;
+      }
+      resetFallbackDemo();
+      BAND_ORDER.forEach(function(k){ state.bands[k] = false; });
+      state.force5g = false;
+      state.mode = 'auto';
+      render();
+      nativeLastLocalChange = Date.now();
+      try { if (NATIVE.registerNetwork) NATIVE.registerNetwork(false); } catch(e){}
+      if (r.verified) {
+        log('Unlock all — original bands restore · modem verified', 'blue');
+        toast(r.warning || 'Unlock all — all bands restored (verified)');
+      } else {
+        log('Unlock all — ' + (r.message || 'mode Auto set'), 'blue');
+        toast(r.message || 'Auto — mode Auto set');
+      }
+      triggerAutoTest();
+      return;
+    }
+    resetFallbackDemo();
+    BAND_ORDER.forEach(function(k){ state.bands[k] = false; });
+    state.force5g = false;
+    state.mode = 'auto';
+    render();
+    log('Unlock all — sab bands Auto par wapas', 'blue');
+    toast('Unlock all — all bands restored');
+    triggerAutoTest();
+  });
+
+  /* ---------- force 5g only ---------- */
+  $('forceSwitch').addEventListener('click', function(){
+    if (!nrBands().length && !(NATIVE && nativeLockBlocked)) {
+      toast('Pehle koi 5G band (n28 / n78) ON karein');
+      return;
+    }
+    var wasFallbackForce = state.inFallback;
+    var prevEffMode = nativeEffectiveMode();
+    state.force5g = !state.force5g;
+    if (NATIVE) {
+      var r = nativeParse(NATIVE.setMode(nativeEffectiveMode()));
+      if (!r || !r.ok) {
+        state.force5g = !state.force5g;
+        render();
+        toast('Force 5G fail: ' + ((r && r.error) || 'Shizuku error'));
+        return;
+      }
+      if (wasFallbackForce) {
+        state.inFallback = false;
+        var flr = nativeApplyLock(false);
+        if (!flr.ok) {
+          state.force5g = !state.force5g;
+          state.inFallback = true;
+          try { NATIVE.setMode(prevEffMode); } catch(e){}
+          render();
+          log('Force 5G lock restore fail: ' + (flr.error || 'unknown'), 'amber');
+          toast('Force 5G lock restore fail: ' + (flr.error || 'Shizuku/Moto error'));
+          return;
+        }
+      }
+      if (r.warning) { toast(r.warning); }
+    }
+    render();
+    log('Force 5G only: ' + (state.force5g ? 'ON' : 'OFF') + (NATIVE ? ' (modem mode)' : ''), state.force5g ? 'amber' : 'muted');
+    if (NATIVE && r && r.warning) toast(r.warning);
+    else toast('Force 5G only: ' + (state.force5g ? 'ON' : 'OFF'));
+  });
+
+  /* ---------- channel lock ---------- */
+  $('chanSwitch').addEventListener('click', function(){
+    var ch = chanEligible();
+    if (!ch) {
+      toast(nrBands().length === 0
+        ? 'Channel lock ke liye n28 ya n78 ON karein'
+        : 'Ek waqt me sirf ek 5G band par channel lock — ek OFF karein');
+      return;
+    }
+    if (NATIVE) {
+      var prevCh = state.channelLock;
+      state.channelLock = !state.channelLock;
+      var r = nativeApplyLock(false);
+      if (!r.ok) {
+        state.channelLock = prevCh;
+        render();
+        log('Channel lock fail: ' + (r.error || 'unknown'), 'amber');
+        toast('Channel lock fail: ' + (r.error || 'Shizuku error'));
+        return;
+      }
+      render();
+      applyRegisterNet();
+      log('Channel lock: ' + (state.channelLock ? 'ARFCN ' + arfcnFor(ch) + ' (' + ch + ') · verified' : 'OFF · verified'), 'blue');
+      toast(state.channelLock ? 'Channel lock: ARFCN ' + arfcnFor(ch) + ' · verified' : 'Channel lock OFF · verified');
+      return;
+    }
+    state.channelLock = !state.channelLock;
+    render();
+    log('Channel lock: ' + (state.channelLock ? 'ARFCN ' + arfcnFor(ch) + ' (' + ch + ')' : 'OFF'), 'muted');
+    toast(state.channelLock ? 'Channel lock: ARFCN ' + arfcnFor(ch) : 'Channel lock OFF');
+  });
+
+  /* ---------- one-tap retry 5G when serving LTE under a 5G lock ---------- */
+  $('retry5gBtn').addEventListener('click', function(){
+    if (!NATIVE || !nativeServing || nativeServing.tech !== 'lte') return;
+    var r = nativeApplyLock(false);
+    if (r && r.ok) {
+      nativeWeakSince = 0; nativeNoSignalSince = 0;
+      haptic();
+      log('Retry 5G: ' + lockLabel() + ' lock dobara apply · modem NR try karega', 'blue');
+      toast('Retry 5G: lock dobara apply ho gaya');
+      render();
+    } else {
+      toast('Retry 5G fail: ' + ((r && r.error) || 'Shizuku error'));
+    }
+  });
+
+  /* ---------- auto unlock ---------- */
+  $('autoUnlockSwitch').addEventListener('click', function(){
+    state.autoUnlock = !state.autoUnlock;
+    nativeNoSignalSince = 0;
+    render();
+    log('Auto-unlock: ' + (state.autoUnlock ? state.autoUnlockSec + ' sec' : 'OFF'), 'muted');
+    toast('Auto-unlock: ' + (state.autoUnlock ? state.autoUnlockSec + ' sec' : 'OFF'));
+  });
+
+  document.querySelectorAll('#unlockTimeChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      state.autoUnlockSec = parseInt(chip.dataset.ut, 10);
+      state.autoUnlock = true;
+      nativeNoSignalSince = 0;
+      render();
+      log('Auto-unlock time: ' + state.autoUnlockSec + ' sec', 'muted');
+      toast('Auto-unlock: ' + state.autoUnlockSec + ' sec');
+    });
+  });
+
+  /* ---------- register network (manual Jio 405 858 pin) ---------- */
+  function applyRegisterNet(){
+    if (!NATIVE || !state.registerNet || !NATIVE.registerNetwork) return;
+    try {
+      var r = nativeParse(NATIVE.registerNetwork(true));
+      if (r && !r.ok) log('Jio pin best-effort: ' + (r.error || 'failed'), 'amber');
+    } catch(e){}
+  }
+  $('regSwitch').addEventListener('click', function(){
+    state.registerNet = !state.registerNet;
+    render();
+    if (NATIVE && NATIVE.registerNetwork) {
+      var r = nativeParse(NATIVE.registerNetwork(state.registerNet));
+      if (r && !r.ok) {
+        toast('Register network fail: ' + (r.error || 'Shizuku error'));
+        log('Register network fail: ' + (r.error || 'unknown'), 'amber');
+        return;
+      }
+      log('Register Jio 405 858: ' + (state.registerNet ? 'manual pin' : 'automatic'), 'blue');
+      toast(state.registerNet ? 'Jio 405 858 par manual pin' : 'Network selection: Auto');
+      return;
+    }
+    log('Register Jio 405 858: ' + (state.registerNet ? 'ON' : 'OFF'), 'muted');
+    toast('Register Jio 405 858: ' + (state.registerNet ? 'ON' : 'OFF'));
+  });
+
+  /* ---------- fallback main switch ---------- */
+  $('fallbackSwitch').addEventListener('click', function(){
+    if (NATIVE && nativeLockBlocked) {
+      toast('Motorola firmware band lock block karta hai — fallback unavailable');
+      return;
+    }
+    state.fallback = !state.fallback;
+    if (!state.fallback) {
+      clearTimeout(timer);
+      state.pending = false;
+      if (state.inFallback) state.inFallback = false;
+      log('Smart Auto-Fallback OFF', 'muted');
+      toast('Smart Auto-Fallback OFF');
+      render();
+      return;
+    }
+    log('Smart Auto-Fallback ON', 'green');
+    toast('Smart Auto-Fallback ON');
+    render();
+    if (state.demoWeak && state.mode === 'auto' && !state.inFallback) {
+      state.pending = true;
+      render();
+      timer = setTimeout(function(){
+        state.pending = false;
+        state.inFallback = true;
+        log('Fallback → LTE B40 (n28 RSRP -108 < ' + state.threshold + ')', 'green');
+        toast('Auto-fallback: LTE par switch');
+        render();
+      }, 600);
+    }
+  });
+
+  /* ---------- threshold slider ---------- */
+  var slider = $('thSlider');
+  slider.addEventListener('input', function(){
+    state.threshold = parseInt(slider.value, 10);
+    $('thVal').textContent = state.threshold + ' dBm';
+  });
+  slider.addEventListener('change', function(){
+    log('Threshold set: ' + state.threshold + ' dBm', 'muted');
+    toast('Threshold: ' + state.threshold + ' dBm');
+  });
+
+  /* ---------- wait chips ---------- */
+  document.querySelectorAll('#waitChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#waitChips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      state.waitSec = parseInt(chip.dataset.wait, 10);
+      render();
+      log('Wait time: ' + state.waitSec + ' sec', 'muted');
+    });
+  });
+
+  /* ---------- recovery switch ---------- */
+  $('recoverySwitch').addEventListener('click', function(){
+    state.recovery = !state.recovery;
+    log('Recovery: ' + (state.recovery ? 'Auto 5G' : 'Manual (LTE par rahega)'), 'muted');
+    render();
+    if (state.recovery && state.inFallback && !state.demoWeak && state.mode === 'auto' && !state.pending) {
+      state.pending = true;
+      render();
+      timer = setTimeout(function(){
+        state.pending = false;
+        state.inFallback = false;
+        log('Recovery → n28 5G (lock wapas)', 'green');
+        toast('n28 recovered — lock wapas');
+        render();
+      }, 500);
+    }
+  });
+
+  /* ---------- demo button ---------- */
+  $('demoBtn').addEventListener('click', function(){
+    if (state.pending) return;
+    if (!nrBands().length) {
+      toast('Demo ke liye pehle koi 5G band (n28 / n78) ON karein');
+      return;
+    }
+
+    if (!state.demoWeak) {
+      state.demoWeak = true;
+      log('Demo: n28 signal weak (-108 dBm)', 'amber');
+      toast('Demo: n28 kamzor (-108 dBm)');
+      render();
+
+      if (state.fallback && state.mode === 'auto') {
+        state.pending = true;
+        render();
+        timer = setTimeout(function(){
+          state.pending = false;
+          state.inFallback = true;
+          log('Fallback → LTE B40 (n28 RSRP -108 < ' + state.threshold + ')', 'green');
+          toast('Auto-fallback: LTE par switch');
+          render();
+        }, 1200);
+      } else if (!state.fallback) {
+        log('Fallback off — koi action nahi', 'muted');
+      } else {
+        log('NR only mode — fallback skipped', 'muted');
+      }
+      return;
+    }
+
+    state.demoWeak = false;
+    log('Demo: n28 signal strong (-91 dBm)', 'blue');
+    toast('Demo: n28 signal wapas strong');
+
+    if (state.inFallback) {
+      if (state.recovery && state.fallback) {
+        state.pending = true;
+        render();
+        timer = setTimeout(function(){
+          state.pending = false;
+          state.inFallback = false;
+          log('Recovery → n28 5G (lock wapas)', 'green');
+          toast('n28 recovered — lock wapas');
+          render();
+        }, 800);
+      } else {
+        log('Recovery off — LTE par hi rahega', 'muted');
+        render();
+      }
+      return;
+    }
+    render();
+  });
+
+  /* ---------- generic settings switches ---------- */
+  document.querySelectorAll('[data-sw]').forEach(function(sw){
+    sw.addEventListener('click', function(){
+      var key = sw.dataset.sw;
+      state[key] = !state[key];
+      sw.classList.toggle('on', state[key]);
+      sw.setAttribute('aria-checked', state[key] ? 'true' : 'false');
+      var card = sw.closest('.set-card');
+      var val = card ? card.querySelector('.set-head .val') : null;
+      if (val) val.textContent = state[key] ? 'On' : 'Off';
+      if (key === 'vibrate' && state.vibrate) haptic();
+      toast((key === 'vibrate' ? 'Vibrate on switch' : key) + ': ' + (state[key] ? 'ON' : 'OFF'));
+    });
+  });
+
+  /* ---------- refresh chips ---------- */
+  document.querySelectorAll('#refreshChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#refreshChips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      state.refresh = parseInt(chip.dataset.refresh, 10);
+      $('refreshVal').textContent = state.refresh + ' sec';
+      restartNativeTimer();
+      toast('Refresh interval: ' + state.refresh + ' sec');
+    });
+  });
+
+  /* ---------- recheck shizuku ---------- */
+  $('recheckBtn').addEventListener('click', function(){
+    if (NATIVE) {
+      try { NATIVE.reconnect(); } catch(e){}
+      nativeSelectionSynced = false;
+      toast('Shizuku reconnect…');
+      log('Shizuku re-check: reconnect request', 'blue');
+      setTimeout(function(){ nativeSyncStatus(false); }, 1200);
+      return;
+    }
+    log('Shizuku re-check: connected', 'green');
+    toast('Shizuku connected (preview)');
+  });
+
+  /* ---------- refresh button ---------- */
+  $('refreshBtn').addEventListener('click', function(){
+    var svg = this.querySelector('svg');
+    svg.classList.remove('spin');
+    void svg.offsetWidth;
+    svg.classList.add('spin');
+    if (NATIVE) {
+      var s = nativeParse(NATIVE.getSignal());
+      if (s && s.ok) { nativeApplySignal(s); log('Live signal refreshed', 'blue'); toast('Live signal refreshed'); }
+      else { log('Signal refresh fail: ' + ((s && s.error) || 'permission?'), 'amber'); toast('Signal: ' + ((s && s.error) || 'permission chahiye')); }
+      return;
+    }
+    log('Signal refreshed', 'blue');
+    toast('Live signal refreshed');
+  });
+
+  /* ---------- native bridge glue (APK only) ---------- */
+  var lastNativeStatus = 0;
+  function nativeSetStatus(text, ok){
+    var st = document.querySelector('.apphead .st');
+    if (!st) return;
+    st.innerHTML = '<i></i>' + text;
+    st.style.color = ok ? '' : '#b45309';
+    st.style.cursor = 'pointer';
+    st.title = 'Tap to reconnect / grant';
+  }
+  function nativeSyncStatus(initial){
+    if (!NATIVE) return null;
+    var st = nativeParse(NATIVE.getStatus());
+    if (!st) { nativeSetStatus('Shizuku status unknown — tap', false); return null; }
+    if (st.shizuku === false) { nativeSetStatus('Shizuku running nahi — app kholein', false); return st; }
+    if (st.needPermission) {
+      nativeSetStatus('Shizuku permission chahiye — tap karein', false);
+      if (!nativePermAsked) {
+        nativePermAsked = true;
+        try { NATIVE.requestShizukuPermission(); } catch(e){}
+      }
+      return st;
+    }
+    if (!st.ok) {
+      nativeSetStatus(st.starting ? 'Shizuku connect ho raha hai…' : 'Shizuku error — tap to retry', false);
+      return st;
+    }
+    nativeSetStatus('Shizuku connected · live', true);
+    if (st.channelApi === false) {
+      setFwNote(st.motorolaError || 'System selection channels unavailable');
+    } else if (st.channelApi === true) {
+      nativeLockBlocked = false;
+      setFwNote('');
+    }
+    if (!nativeSelectionSynced) {
+      nativeSelectionSynced = true;
+      if (st.selection && st.selection.bands) {
+        BAND_ORDER.forEach(function(k){ state.bands[k] = !!st.selection.bands[k]; });
+        if (st.selection.mode === 'auto' || st.selection.mode === 'lte' || st.selection.mode === 'nr') state.mode = st.selection.mode;
+        state.force5g = false;
+      } else {
+        BAND_ORDER.forEach(function(k){ state.bands[k] = false; });
+        if (st.locked) {
+          var cl = st.currentLte || [], cn = st.currentNr || [];
+          state.bands.n28 = cn.indexOf(28) !== -1;
+          state.bands.n78 = cn.indexOf(78) !== -1;
+          state.bands.b5 = cl.indexOf(5) !== -1;
+          state.bands.b3 = cl.indexOf(3) !== -1;
+          state.bands.b40 = cl.indexOf(40) !== -1;
+          state.channelLock = false; // ARFCN of an external lock is unknown
+        }
+        state.mode = (st.mode === 'auto' || st.mode === 'lte' || st.mode === 'nr') ? st.mode : 'auto';
+        state.force5g = false;
+      }
+      var wasFallbackRestore = !!st.inFallback;
+      state.inFallback = wasFallbackRestore;
+      state.demoWeak = false; state.pending = false;
+      nativeWeakSince = 0;
+      nativeFallbackAt = wasFallbackRestore ? Date.now() : 0;
+      render();
+    } else if (!initial && st.channelApi && !state.pending && !state.inFallback
+            && Date.now() - nativeLastLocalChange > 10000) {
+      // Detect locks/unlocks applied from outside (NetMonster, Settings, Unlock All).
+      var sel = st.selection && st.selection.bands ? st.selection.bands : null;
+      var targetBands = {};
+      BAND_ORDER.forEach(function(k){ targetBands[k] = sel ? !!sel[k] : false; });
+      var changed = false;
+      BAND_ORDER.forEach(function(k){ if (targetBands[k] !== !!state.bands[k]) changed = true; });
+      var targetMode = (sel && (sel.mode === 'auto' || sel.mode === 'lte' || sel.mode === 'nr'))
+              ? sel.mode : (st.locked ? st.mode : 'auto');
+      if (changed || (targetMode && targetMode !== state.mode && !state.force5g)) {
+        BAND_ORDER.forEach(function(k){ state.bands[k] = targetBands[k]; });
+        if (targetMode) state.mode = targetMode;
+        state.force5g = false;
+        nativeNoSignalSince = 0; nativeWeakSince = 0;
+        render();
+        log('Shizuku band state sync: ' + (enabledBands().length ? lockLabel() : 'Auto'), 'muted');
+      }
+    }
+    return st;
+  }
+  function nativeQuality(rsrp){
+    if (rsrp == null) return null;
+    if (rsrp >= -85) return { q: 'Good', qc: 'good', fill: 74 };
+    if (rsrp >= -100) return { q: 'Fair', qc: 'fair', fill: 50 };
+    return { q: 'Weak', qc: 'weak', fill: 24 };
+  }
+  function nativeApplySignal(s){
+    if (!s || !s.ok || state.demoWeak) return;
+    nativeServing = s;
+    if (s.rsrp != null) drawSpark(s.rsrp);
+    render();
+  }
+  function nativeAutoFallback(sig){
+    if (!NATIVE || !sig || !sig.ok || state.demoWeak || state.pending) return;
+    if (nativeLockBlocked) { nativeWeakSince = 0; return; }
+    if (state.mode !== 'auto' || state.force5g || !state.fallback) { nativeWeakSince = 0; return; }
+    var nr = nrBands(), lte = lteBands();
+    if (state.inFallback) {
+      if (!state.recovery) return;
+      if (Date.now() - nativeFallbackAt > 90000) {
+        nativeFallbackAt = Date.now();
+        var rr = nativeApplyLock(false);
+        if (rr && rr.ok) {
+          state.inFallback = false; nativeWeakSince = 0;
+          haptic();
+          log('Recovery attempt: full band lock wapas (90s)', 'blue');
+          render();
+        }
+      }
+      return;
+    }
+    // NR-only band selection still keeps the modem's baseline LTE bands for fallback.
+    var lteUse = lte.length ? lte : ['b5', 'b3', 'b40'];
+    if (!nr.length || sig.rsrp == null) { nativeWeakSince = 0; return; }
+    if (sig.tech === 'nr' && sig.rsrp < state.threshold) {
+      if (!nativeWeakSince) nativeWeakSince = Date.now();
+      if (Date.now() - nativeWeakSince >= state.waitSec * 1000) {
+        nativeWeakSince = 0;
+        var lteOnly = { n28: false, n78: false, b5: lteUse.indexOf('b5') !== -1, b3: lteUse.indexOf('b3') !== -1, b40: lteUse.indexOf('b40') !== -1 };
+        var payload = { bands: lteOnly, mode: 'auto', temp: true };
+        var r = nativeParse(NATIVE.applyLock(JSON.stringify(payload)));
+        if (r && r.ok) {
+          state.inFallback = true; nativeFallbackAt = Date.now();
+          haptic();
+          log('Auto-fallback: 5G weak (' + sig.rsrp + ' < ' + state.threshold + ') → LTE bands lock', 'green');
+          toast('Auto-fallback: LTE par switch');
+          render();
+        }
+      }
+    } else {
+      nativeWeakSince = 0;
+    }
+  }
+  function nativeAutoUnlock(sig){
+    if (!NATIVE || !sig || !sig.ok || state.demoWeak || state.pending) return;
+    var locked = enabledBands().length > 0 || state.inFallback;
+    if (!state.autoUnlock || !locked || !sig.noSignal) { nativeNoSignalSince = 0; return; }
+    if (!nativeNoSignalSince) nativeNoSignalSince = Date.now();
+    if (Date.now() - nativeNoSignalSince >= state.autoUnlockSec * 1000) {
+      nativeNoSignalSince = 0;
+      var r = nativeParse(NATIVE.unlockAll());
+      if (r && r.ok) {
+        try { if (NATIVE.registerNetwork) NATIVE.registerNetwork(false); } catch(e){}
+        resetFallbackDemo();
+        BAND_ORDER.forEach(function(k){ state.bands[k] = false; });
+        state.force5g = false; state.mode = 'auto'; state.inFallback = false;
+        haptic(); render();
+        log('Auto-unlock: ' + state.autoUnlockSec + 's no signal par bands Auto', 'amber');
+        toast('Auto-unlock: sab bands Auto');
+      }
+    }
+  }
+  function nativeTick(){
+    if (!NATIVE) return;
+    if (!nativeSelectionSynced || Date.now() - lastNativeStatus > 10000) {
+      lastNativeStatus = Date.now();
+      nativeSyncStatus(false);
+    }
+    var sig = nativeParse(NATIVE.getSignal());
+    if (sig && sig.ok) {
+      nativeApplySignal(sig);
+      nativeAutoFallback(sig);
+      nativeAutoUnlock(sig);
+    }
+  }
+  function nativeInit(){
+    if (!NATIVE) return;
+    window.__bandPilotPermDenied = function(){
+      nativeSetStatus('Phone + location permission chahiye', false);
+      log('Phone/location permission denied — Settings me allow karein', 'amber');
+      toast('Phone + location permission denied — Settings se allow karein');
+    };
+    nativeSetStatus('Shizuku connect ho raha hai…', false);
+    var stEl = document.querySelector('.apphead .st');
+    if (stEl) stEl.addEventListener('click', function(){
+      if (!NATIVE) return;
+      var st = nativeSyncStatus(false);
+      if (st && st.needPermission) {
+        try { NATIVE.requestShizukuPermission(); toast('Shizuku permission prompt…'); } catch(e){}
+      } else {
+        try { NATIVE.reconnect(); } catch(e){}
+        nativeSelectionSynced = false;
+        toast('Shizuku reconnect…');
+      }
+    });
+    nativeTick();
+    restartNativeTimer();
+  }
+
+  /* ---------- bottom nav ---------- */
+  document.querySelectorAll('.nav-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ activateTab(btn.dataset.tab); });
+  });
+
+  buildGaugeTicks();
+  setGauge(0);
+  paintPhases('', false);
+  loadSpeedHistory();
+  renderSpeedHistory();
+  renderSpeedConn();
+  render();
+  nativeInit();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Signing material — never commit
+*.jks
+*.keystore
+
+# Build intermediates
+apk/classes/
+apk/libclasses/
+apk/dex/
+apk/build/
+apk/assets/
+apk/probe-classes/
+apk/probe-dex/
+apk/probe-src/
+*.apk
+*.idsig
+
+# Java / IDE
+*.class
+.idea/
+.vscode/
+*.iml
+.DS_Store
