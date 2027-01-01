@@ -76,4 +76,9 @@ final class NativeBridge {
     public void setTheme(String theme) {
         activity.setAppTheme(theme);
     }
+
+    @JavascriptInterface
+    public void saveSignalLog(String csv) {
+        MainActivity.saveCsv(activity, csv == null ? "" : csv);
+    }
 }

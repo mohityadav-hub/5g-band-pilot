@@ -118,7 +118,12 @@
     margin-top:9px;padding:8px 10px;border-radius:11px;font-size:11px;font-weight:600;line-height:1.35;
     background:rgba(239,68,68,.18);border:1px solid rgba(248,113,113,.25);color:#fecaca;
   }
-  .rsrp-spark{display:block;width:100%;height:30px;margin-top:8px;opacity:.9}
+  .q-detail{margin-top:7px;font-size:10px;font-weight:600;color:#a9b8e8;line-height:1.35}
+  .spark-row{display:flex;gap:8px;margin-top:8px}
+  .spark-row[hidden]{display:none}
+  .spark-box{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:9px;padding:4px 6px 2px}
+  .spark-box small{display:block;font-size:8.5px;font-weight:800;letter-spacing:.08em;color:#93a4d4}
+  .rsrp-spark{display:block;width:100%;height:24px;opacity:.95}
   .rsrp-spark[hidden]{display:none}
   .btn-retry5g{
     display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;
@@ -561,9 +566,17 @@
             <span class="q-badge good" id="qBadge">Good</span>
           </div>
           <div class="q-track"><div class="q-fill good" id="qFill" style="width:66%"></div></div>
-          <svg class="rsrp-spark" id="rsrpSpark" viewBox="0 0 300 30" preserveAspectRatio="none" aria-label="RSRP trend"></svg>
+          <div class="q-detail" id="qDetail"></div>
+          <div class="spark-row" id="sparkRow" hidden>
+            <div class="spark-box"><small>RSRP</small><svg class="rsrp-spark" id="rsrpSpark" viewBox="0 0 180 26" preserveAspectRatio="none" aria-label="RSRP trend"></svg></div>
+            <div class="spark-box"><small>SINR</small><svg class="rsrp-spark" id="sinrSpark" viewBox="0 0 180 26" preserveAspectRatio="none" aria-label="SINR trend"></svg></div>
+          </div>
           <div class="mode-note" id="modeNote">Mode: Auto · Lock: n28 · ARFCN 156510</div>
           <div class="warn" id="warn" hidden></div>
+          <button class="btn-retry5g" id="allowFallbackBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.4 3 8.3 7.5 9.8 4.5-1.5 7.5-5.4 7.5-9.8V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
+            Allow LTE fallback (Auto)
+          </button>
           <button class="btn-retry5g" id="retry5gBtn" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.4"/></svg>
             Retry 5G now
@@ -1072,6 +1085,21 @@
 
         <div class="set-card">
           <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#ecfeff,#cffafe);color:#0e7490">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+            </span>
+            <span class="set-label">Signal log</span>
+            <span class="val" id="logCount">0 pts</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p>Last 10 min ka RAT/band/RSRP/SINR/PCI/ARFCN log CSV me Download folder me save karein.</p>
+            <button class="btn-soft" id="exportLogBtn">Export signal log (CSV)</button>
+          </div>
+        </div>
+
+        <div class="set-card">
+          <button class="set-head" aria-expanded="false">
             <span class="set-ic" style="background:linear-gradient(135deg,#fdf2f8,#fce7f3);color:#be185d">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
             </span>
@@ -1111,11 +1139,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
             </span>
             <span class="set-label">About</span>
-            <span class="val">v1.1.0</span>
+            <span class="val">v1.2.0</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="set-panel">
-            <p><b>5G Band Pilot v1.1.0</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, trend sparkline), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+            <p><b>5G Band Pilot v1.2.0</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
           </div>
         </div>
       </section>
@@ -1184,6 +1212,12 @@
   var nativeNoSignalSince = 0;
   var nativeLastLocalChange = 0;
   var nativeServing = null;
+  var nativeSmooth = null;
+  var sinrHistory = [];
+  var ratSwitchCount = 0, nativeLastRat = '', ratSwitchTimes = [];
+  var qualityShown = null, qualityCandidate = null, qualitySince = 0;
+  var nativeStrongSince = 0, nativeWeakNrSince = 0, nativeGuardAt = 0, nativeGuardActive = false;
+  var signalLog = [];
   var rsrpHistory = [];
   var speedPollTimer = null;
   var nativeSpeedServer = '';
@@ -1256,23 +1290,54 @@
     if (nativeTimer) clearInterval(nativeTimer);
     nativeTimer = setInterval(nativeTick, Math.max(1, state.refresh || 2) * 1000);
   }
-  function drawSpark(rsrp){
-    var el = $('rsrpSpark');
+  function drawSeries(elId, arr, minV, maxV, colorFor){
+    var el = $(elId);
     if (!el) return;
+    if (arr.length < 2) { el.hidden = true; return; }
+    el.hidden = false;
+    var pts = arr.map(function(v, i){
+      var x = (i / (arr.length - 1)) * 180;
+      var y = Math.max(2, Math.min(24, ((maxV - v) / (maxV - minV)) * 20 + 2));
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    el.innerHTML = '<polyline fill="none" stroke="' + colorFor(arr[arr.length - 1]) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>';
+  }
+  function drawSpark(rsrp){
     if (rsrp != null && isFinite(rsrp)) {
       rsrpHistory.push(rsrp);
       if (rsrpHistory.length > 40) rsrpHistory.shift();
     }
-    if (rsrpHistory.length < 2) { el.hidden = true; return; }
-    el.hidden = false;
-    var pts = rsrpHistory.map(function(v, i){
-      var x = (i / (rsrpHistory.length - 1)) * 300;
-      var y = Math.max(2, Math.min(28, ((-70 - v) / 55) * 26 + 2));
-      return x.toFixed(1) + ',' + y.toFixed(1);
-    }).join(' ');
-    var last = rsrpHistory[rsrpHistory.length - 1];
-    var col = last >= -85 ? '#34d399' : (last >= -100 ? '#fbbf24' : '#fb7185');
-    el.innerHTML = '<polyline fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="' + pts + '"/>';
+    drawSeries('rsrpSpark', rsrpHistory, -120, -70, function(v){
+      return v >= -85 ? '#34d399' : (v >= -100 ? '#fbbf24' : '#fb7185');
+    });
+    var row = $('sparkRow');
+    if (row) row.hidden = rsrpHistory.length < 2 && sinrHistory.length < 2;
+  }
+  function drawSinrSpark(sinr){
+    if (sinr != null && isFinite(sinr)) {
+      sinrHistory.push(sinr);
+      if (sinrHistory.length > 40) sinrHistory.shift();
+    }
+    drawSeries('sinrSpark', sinrHistory, -12, 20, function(v){
+      return v >= 5 ? '#34d399' : (v >= -2 ? '#fbbf24' : '#fb7185');
+    });
+    var row = $('sparkRow');
+    if (row) row.hidden = rsrpHistory.length < 2 && sinrHistory.length < 2;
+  }
+  /** Composite 0-100 signal quality from RSRP (60%) + SINR (40%). */
+  function qualityScore(rsrp, sinr){
+    if (rsrp == null || !isFinite(rsrp)) return null;
+    var r = Math.max(0, Math.min(1, (rsrp + 115) / 45)); // -115..-70
+    var s = 0.55;
+    if (sinr != null && isFinite(sinr)) s = Math.max(0, Math.min(1, (sinr + 10) / 30)); // -10..+20
+    var score = Math.round((r * 0.6 + s * 0.4) * 100);
+    var label = score >= 78 ? 'Excellent' : score >= 58 ? 'Good' : score >= 38 ? 'Fair' : score >= 20 ? 'Poor' : 'Very poor';
+    var qc = score >= 58 ? 'good' : score >= 38 ? 'fair' : 'weak';
+    var reason = (r < 0.35 && s < 0.35) ? 'RSRP + SINR dono kamzor (doori + interference)'
+      : (r < 0.35 ? 'RSRP kamzor — doori / indoor / deewar'
+      : (s < 0.35 ? 'SINR kamzor — interference / network load' : 'Signal stable'));
+    return { score:score, label:label, qc:qc, fill:Math.max(4, Math.min(96, score)),
+      reason:reason, margin:Math.round((rsrp - state.threshold) * 10) / 10 };
   }
 
   var BAND_ORDER = ['n28', 'n78', 'b5', 'b3', 'b40'];
@@ -1360,6 +1425,22 @@
     return s;
   }
 
+  /** Debounces quality label/color so 2s ticks don't flicker between Good/Fair/Weak. */
+  function stableQuality(qs){
+    if (!qs) return { label:'No signal', qc:'weak', fill:0 };
+    var now = Date.now();
+    if (!qualityShown || qs.qc === qualityShown.qc) {
+      qualityShown = qs; qualityCandidate = null; qualitySince = now;
+      return qs;
+    }
+    if (!qualityCandidate || qualityCandidate.qc !== qs.qc) { qualityCandidate = qs; qualitySince = now; }
+    if (now - qualitySince >= 3500) { qualityShown = qs; qualityCandidate = null; return qs; }
+    qualityShown = { label:qualityShown.label, qc:qualityShown.qc,
+      fill:Math.round(qualityShown.fill * 0.6 + qs.fill * 0.4),
+      score:qs.score, reason:qs.reason, margin:qs.margin };
+    return qualityShown;
+  }
+
   /* ---------- hero (lightweight; refreshed on every live signal tick) ---------- */
   function heroDisplay(){
     var d, note = '', warn = '', noteCls = '', nr = nrBands();
@@ -1404,19 +1485,21 @@
       if (!prim) warn = '';
     }
 
+    var qs = null;
     // In the real app the hero always reflects the modem's live serving cell, not simulated numbers.
     if (NATIVE && nativeServing && nativeServing.ok && !state.demoWeak) {
-      var nq = nativeServing.noSignal
-        ? { q:'No signal', qc:'weak', fill:0 }
-        : (nativeQuality(nativeServing.rsrp) || { q:'—', qc:'weak', fill:0 });
+      var rs = nativeServing.rsrp != null ? parseInt(nativeServing.rsrp, 10) : null;
+      var sn = nativeServing.sinr != null ? parseInt(nativeServing.sinr, 10) : null;
+      qs = nativeServing.noSignal ? null : qualityScore(rs, sn);
+      var nq = stableQuality(qs);
       d = {
         rat: nativeServing.rat || '—',
         band: nativeServing.bandLabel || '—',
-        rsrp: nativeServing.rsrp != null ? String(nativeServing.rsrp) : '—',
-        sinr: nativeServing.sinr != null ? String(nativeServing.sinr) : '—',
+        rsrp: rs != null ? String(rs) : '—',
+        sinr: sn != null ? String(sn) : '—',
         pci: nativeServing.pci != null ? String(nativeServing.pci) : '—',
         bw: nativeServing.bw || '—',
-        q: nq.q, qc: nq.qc, fill: nq.fill
+        q: qs ? nq.label : 'No signal', qc: qs ? nq.qc : 'weak', fill: qs ? nq.fill : 0
       };
       if (nr.length > 0 && nativeServing.tech === 'lte') {
         note += ' · Serving: ' + (nativeServing.bandLabel || '4G LTE') + ' (5G fallback)';
@@ -1424,11 +1507,20 @@
           ? 'n28 kamzor — modem LTE par hai; Smart Auto-Fallback 5G wapas laane ki koshish karega.'
           : 'n28 kamzor — phone LTE (' + (nativeServing.bandLabel || 'B40') + ') par gira hai. Smart Auto-Fallback OFF hai: 5G wapas lane ke liye fallback ON ya Unlock All karein.';
       }
+      if (nativeGuardActive && !warn) {
+        warn = 'NR only me signal bahut weak (' + d.rsrp + ' dBm / ' + d.sinr + ' dB) — LTE fallback allow karein ya Unlock All.';
+      }
+    } else {
+      var sQs = qualityScore(parseInt(d.rsrp, 10), parseInt(d.sinr, 10));
+      if (sQs) { d.q = sQs.label; d.qc = sQs.qc; d.fill = sQs.fill; qs = sQs; }
     }
+    var detail = qs ? (qs.score + '/100 · ' + qs.reason + ' · margin ' + qs.margin + ' dB') : 'Signal unavailable';
+    if (ratSwitchCount > 0) detail += ' · NR↔LTE ' + ratSwitchCount + 'x';
 
     var servingFallback = !!(NATIVE && nativeServing && nativeServing.ok && !state.demoWeak
         && nr.length > 0 && nativeServing.tech === 'lte');
-    return { d:d, note:note, warn:warn, noteCls:noteCls, servingFallback:servingFallback };
+    return { d:d, note:note, warn:warn, noteCls:noteCls, servingFallback:servingFallback,
+      qDetail:detail, guard:NATIVE && nativeGuardActive && !state.demoWeak };
   }
   function renderHero(){
     var h = heroDisplay(), d = h.d;
@@ -1445,6 +1537,8 @@
     var qf = $('qFill');
     qf.className = 'q-fill ' + d.qc;
     qf.style.width = d.fill + '%';
+    var qd = $('qDetail');
+    if (qd) qd.textContent = h.qDetail;
 
     var mn = $('modeNote');
     mn.textContent = h.note;
@@ -1454,6 +1548,8 @@
     if (h.warn) { w.hidden = false; w.textContent = h.warn; } else { w.hidden = true; }
     var retryBtn = $('retry5gBtn');
     if (retryBtn) retryBtn.hidden = !h.servingFallback;
+    var guardBtn = $('allowFallbackBtn');
+    if (guardBtn) guardBtn.hidden = !h.guard;
     drawSpark(null);
   }
 
@@ -2436,6 +2532,34 @@
     }
   });
 
+  /* ---------- quality guard: allow LTE fallback from NR-only ---------- */
+  $('allowFallbackBtn').addEventListener('click', function(){
+    if (!NATIVE) return;
+    nativeGuardActive = false; nativeWeakNrSince = 0;
+    state.mode = 'auto'; state.force5g = false;
+    var r = nativeParse(NATIVE.setMode('auto'));
+    if (r && r.ok) {
+      haptic();
+      log('Quality guard: Auto mode (LTE fallback allowed)', 'green');
+      toast('Auto mode — weak 5G par LTE fallback milega');
+      render();
+    } else {
+      toast('Mode fail: ' + ((r && r.error) || 'Shizuku error'));
+    }
+  });
+
+  /* ---------- signal log CSV export ---------- */
+  $('exportLogBtn').addEventListener('click', function(){
+    var csv = 'time,rat,band,rsrp_dbm,sinr_db,pci,arfcn,earfcn\n' + signalLog.join('\n') + '\n';
+    if (NATIVE && NATIVE.saveSignalLog) {
+      NATIVE.saveSignalLog(csv);
+      toast('Signal log saved: Download/5G-Band-Pilot-signal-log.csv');
+      log('Signal log export: ' + signalLog.length + ' rows', 'blue');
+    } else {
+      toast('Signal log: ' + signalLog.length + ' pts (CSV export APK me)');
+    }
+  });
+
   /* ---------- auto unlock ---------- */
   $('autoUnlockSwitch').addEventListener('click', function(){
     state.autoUnlock = !state.autoUnlock;
@@ -2687,7 +2811,7 @@
     svg.classList.add('spin');
     if (NATIVE) {
       var s = nativeParse(NATIVE.getSignal());
-      if (s && s.ok) { nativeApplySignal(s); log('Live signal refreshed', 'blue'); toast('Live signal refreshed'); }
+      if (s && s.ok) { nativeSmooth = null; nativeApplySignal(s); log('Live signal refreshed', 'blue'); toast('Live signal refreshed'); }
       else { log('Signal refresh fail: ' + ((s && s.error) || 'permission?'), 'amber'); toast('Signal: ' + ((s && s.error) || 'permission chahiye')); }
       return;
     }
@@ -2784,8 +2908,33 @@
   }
   function nativeApplySignal(s){
     if (!s || !s.ok || state.demoWeak) return;
-    nativeServing = s;
-    if (s.rsrp != null) drawSpark(s.rsrp);
+    var smRsrp = s.rsrp;
+    var smSinr = s.sinr;
+    if (nativeSmooth) {
+      if (smRsrp != null && nativeSmooth.rsrp != null) smRsrp = Math.round(nativeSmooth.rsrp * 0.55 + smRsrp * 0.45);
+      if (smSinr != null && nativeSmooth.sinr != null) smSinr = Math.round((nativeSmooth.sinr * 0.55 + smSinr * 0.45) * 10) / 10;
+    }
+    nativeSmooth = { rsrp: smRsrp, sinr: smSinr };
+    var copy = {};
+    for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) copy[k] = s[k];
+    copy.rsrp = smRsrp; copy.sinr = smSinr;
+    nativeServing = copy;
+    if (smRsrp != null) drawSpark(smRsrp);
+    if (smSinr != null) drawSinrSpark(smSinr);
+    if (nativeLastRat && nativeLastRat !== s.tech && (nativeLastRat === 'nr' || s.tech === 'nr')) {
+      ratSwitchCount++;
+      ratSwitchTimes.push(Date.now());
+    }
+    nativeLastRat = s.tech || '';
+    var cutoff = Date.now() - 600000;
+    while (ratSwitchTimes.length && ratSwitchTimes[0] < cutoff) { ratSwitchTimes.shift(); ratSwitchCount--; }
+    signalLog.push([nowTime(), s.rat || '', s.bandLabel || '',
+      s.rsrp != null ? s.rsrp : '', s.sinr != null ? s.sinr : '',
+      s.pci != null ? s.pci : '', s.arfcn != null ? s.arfcn : '',
+      s.earfcn != null ? s.earfcn : ''].join(','));
+    if (signalLog.length > 300) signalLog.shift();
+    var lc = $('logCount');
+    if (lc) lc.textContent = signalLog.length + ' pts';
     renderHero();
     renderChannelHint();
   }
@@ -2796,13 +2945,25 @@
     var nr = nrBands(), lte = lteBands();
     if (state.inFallback) {
       if (!state.recovery) return;
-      if (Date.now() - nativeFallbackAt > 90000) {
-        nativeFallbackAt = Date.now();
+      // Hysteresis: return to 5G only after >30s of strong signal, not momentary spikes.
+      var strong = (sig.rsrp != null && sig.rsrp > -92) && (sig.sinr == null || sig.sinr >= 2);
+      if (!strong) nativeStrongSince = 0;
+      else if (!nativeStrongSince) nativeStrongSince = Date.now();
+      if (nativeStrongSince && Date.now() - nativeStrongSince >= 30000) {
+        nativeStrongSince = 0; nativeFallbackAt = Date.now();
         var rr = nativeApplyLock(false);
         if (rr && rr.ok) {
           state.inFallback = false; nativeWeakSince = 0;
           haptic();
-          log('Recovery attempt: full band lock wapas (90s)', 'blue');
+          log('Recovery: 5G strong >30s · full band lock wapas', 'blue');
+          render();
+        }
+      } else if (Date.now() - nativeFallbackAt > 120000) {
+        nativeFallbackAt = Date.now();
+        var rr2 = nativeApplyLock(false);
+        if (rr2 && rr2.ok) {
+          state.inFallback = false; nativeWeakSince = 0;
+          log('Recovery safetynet: 120s ke baad 5G retry', 'blue');
           render();
         }
       }
@@ -2811,7 +2972,9 @@
     // NR-only band selection still keeps the modem's baseline LTE bands for fallback.
     var lteUse = lte.length ? lte : ['b5', 'b3', 'b40'];
     if (!nr.length || sig.rsrp == null) { nativeWeakSince = 0; return; }
-    if (sig.tech === 'nr' && sig.rsrp < state.threshold) {
+    var weakRsrp = sig.rsrp < Math.min(state.threshold, -102);
+    var weakSinr = sig.sinr == null ? sig.rsrp < Math.min(state.threshold, -102) : sig.sinr < -2;
+    if (sig.tech === 'nr' && weakRsrp && weakSinr) {
       if (!nativeWeakSince) nativeWeakSince = Date.now();
       if (Date.now() - nativeWeakSince >= state.waitSec * 1000) {
         nativeWeakSince = 0;
@@ -2849,6 +3012,18 @@
       }
     }
   }
+  function nativeQualityGuard(sig){
+    if (!NATIVE || !sig || !sig.ok || state.demoWeak || state.pending) return;
+    var nrOnly = state.mode === 'nr' || state.force5g;
+    var bad = (sig.rsrp != null && sig.rsrp < -105) || (sig.sinr != null && sig.sinr < -5);
+    if (!nrOnly || !bad || state.inFallback) { nativeWeakNrSince = 0; nativeGuardActive = false; return; }
+    if (!nativeWeakNrSince) nativeWeakNrSince = Date.now();
+    if (Date.now() - nativeWeakNrSince >= 15000 && Date.now() - nativeGuardAt > 300000) {
+      nativeGuardAt = Date.now(); nativeGuardActive = true;
+      log('NR-only weak signal guard · LTE fallback suggest', 'amber');
+      renderHero();
+    }
+  }
   function nativeTick(){
     if (!NATIVE) return;
     if (!nativeSelectionSynced || Date.now() - lastNativeStatus > 10000) {
@@ -2860,6 +3035,7 @@
       nativeApplySignal(sig);
       nativeAutoFallback(sig);
       nativeAutoUnlock(sig);
+      nativeQualityGuard(sig);
     }
   }
   function nativeInit(){

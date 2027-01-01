@@ -2,6 +2,7 @@ package com.fiveg.bandpilot;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.os.Build;
@@ -193,6 +194,52 @@ public class MainActivity extends Activity {
                 }
             } catch (Throwable ignored) {}
         });
+    }
+
+    /** Writes the exported signal CSV to Download/5G-Band-Pilot-signal-log.csv via MediaStore. */
+    static void saveCsv(Context ctx, String csv) {
+        final String name = "5G-Band-Pilot-signal-log.csv";
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentResolver cr = ctx.getContentResolver();
+                android.net.Uri col = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                android.net.Uri uri = null;
+                try (android.database.Cursor c = cr.query(col,
+                        new String[]{android.provider.MediaStore.MediaColumns._ID},
+                        android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " = ?",
+                        new String[]{name}, null)) {
+                    if (c != null && c.moveToNext()) {
+                        uri = android.content.ContentUris.withAppendedId(col, c.getLong(0));
+                    }
+                }
+                if (uri == null) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/csv");
+                    v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH,
+                            android.os.Environment.DIRECTORY_DOWNLOADS);
+                    uri = cr.insert(col, v);
+                }
+                if (uri != null) {
+                    java.io.OutputStream os = null;
+                    try { os = cr.openOutputStream(uri, "wt"); } catch (Throwable ignored) {}
+                    if (os == null) os = cr.openOutputStream(uri);
+                    if (os != null) {
+                        try {
+                            os.write(csv.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                            os.flush();
+                        } finally { os.close(); }
+                    }
+                    return;
+                }
+            }
+            java.io.File f = new java.io.File(
+                    android.os.Environment.getExternalStoragePublicDirectory(
+                            android.os.Environment.DIRECTORY_DOWNLOADS), name);
+            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f, false)) {
+                fos.write(csv.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Throwable ignored) {}
     }
 
     int getDataSubId() {
