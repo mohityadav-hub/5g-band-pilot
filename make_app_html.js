@@ -10,6 +10,7 @@ let html = fs.readFileSync(src, 'utf8');
 html = html.replace(/<title>[^<]*<\/title>/, '<title>5G Band Pilot</title>');
 html = html.replace(/<div class="caption">[\s\S]*?<\/div>\s*/, '');
 html = html.replace(/<div class="footnote">[\s\S]*?<\/div>\s*/, '');
+html = html.replace(/<!-- PREVIEW_SIM_START -->[\s\S]*?<!-- PREVIEW_SIM_END -->\s*/, '');
 
 const shellCss = `
 <style id="appshell">

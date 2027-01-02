@@ -90,6 +90,17 @@
   }
   .carrier{font-size:11px;font-weight:600;color:#b9c6f2;letter-spacing:.02em}
   .hero-main{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+  .conn-strip{display:flex;align-items:center;gap:9px;margin-top:10px;padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13)}
+  .conn-tag{font-size:10px;font-weight:900;letter-spacing:.04em;border-radius:8px;padding:4px 7px;background:rgba(52,211,153,.2);color:#86efac;flex:none}
+  .conn-tag.lte{background:rgba(251,191,36,.2);color:#fcd34d}
+  .conn-tag.none{background:rgba(248,113,113,.2);color:#fca5a5}
+  .conn-text{flex:1;min-width:0}
+  .conn-text b{display:block;font-size:12px;font-weight:800;color:#fff}
+  .conn-text small{display:block;font-size:9.5px;font-weight:600;color:#a9b8e8;margin-top:1px}
+  .preview-sim{margin-top:-4px;padding:9px 11px;border-radius:14px;background:#fff;border:1px solid #e3e8f2}
+  .ps-label{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;margin-bottom:6px}
+  .preview-sim .chips{gap:5px}
+  .preview-sim .chip{font-size:10.5px;padding:5px 9px}
   .rat{font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1}
   .band-pill{
     display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;white-space:nowrap;
@@ -568,6 +579,11 @@
             <div class="rat" id="rat">5G NR</div>
             <div class="band-pill"><i></i><span id="bandPill">n28 · 700 MHz</span></div>
           </div>
+          <div class="conn-strip" id="connStrip">
+            <span class="conn-tag" id="connTag">5G</span>
+            <span class="conn-text"><b id="connBand">n28 · 700 MHz</b><small id="connDetail">NR_SA · ARFCN 156510 · 10 MHz</small></span>
+            <span class="live" style="font-size:8.5px;letter-spacing:.06em">CONNECTED</span>
+          </div>
           <div class="metrics">
             <div><b><span id="mRsrp">-91</span><span class="u">dBm</span></b><small>RSRP</small></div>
             <div><b><span id="mSinr">11</span><span class="u">dB</span></b><small>SINR</small></div>
@@ -599,6 +615,20 @@
             Retry 5G now
           </button>
         </section>
+
+        <!-- PREVIEW_SIM_START -->
+        <div class="preview-sim" id="previewSim">
+          <span class="ps-label">Interactive preview · connected band</span>
+          <div class="chips" id="simChips">
+            <button class="chip" data-sim="n28">n28 5G</button>
+            <button class="chip" data-sim="n78">n78 5G</button>
+            <button class="chip" data-sim="b5">B5 4G</button>
+            <button class="chip" data-sim="b3">B3 4G</button>
+            <button class="chip" data-sim="b40">B40 4G</button>
+            <button class="chip" data-sim="none">No signal</button>
+          </div>
+        </div>
+        <!-- PREVIEW_SIM_END -->
 
         <!-- network mode -->
         <div class="sec-head"><span>Network mode</span><span class="mini-chip">via Shizuku</span></div>
@@ -1190,11 +1220,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
             </span>
             <span class="set-label">About</span>
-            <span class="val">v1.2.3</span>
+            <span class="val">v1.2.4</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="set-panel">
-            <p><b>5G Band Pilot v1.2.3</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, 5G PDU keepalive + auto data-bearer recovery (Jio NR SA idle-suspend fix), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+            <p><b>5G Band Pilot v1.2.4</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, 5G PDU keepalive + auto data-bearer recovery (Jio NR SA idle-suspend fix), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
           </div>
         </div>
       </section>
@@ -1272,6 +1302,15 @@
   var nativeKeepaliveAlert = false;
   var signalLog = [];
   var rsrpHistory = [];
+  var previewServing = null;
+  var SIM_CELLS = {
+    n28:  { tech:'nr',  rat:'5G NR',  bandLabel:'n28 · 700 MHz',  rsrp:-93,  sinr:14, pci:488, bw:'10 MHz',  arfcn:156510 },
+    n78:  { tech:'nr',  rat:'5G NR',  bandLabel:'n78 · 3.5 GHz',  rsrp:-91,  sinr:18, pci:833, bw:'100 MHz', arfcn:634080 },
+    b5:   { tech:'lte', rat:'4G LTE', bandLabel:'B5 · 850 MHz',   rsrp:-98,  sinr:6,  pci:118, bw:'10 MHz',  earfcn:2513 },
+    b3:   { tech:'lte', rat:'4G LTE', bandLabel:'B3 · 1800 MHz',  rsrp:-94,  sinr:8,  pci:212, bw:'10 MHz',  earfcn:1300 },
+    b40:  { tech:'lte', rat:'4G LTE', bandLabel:'B40 · 2.3 GHz',  rsrp:-96,  sinr:5,  pci:300, bw:'20 MHz',  earfcn:38948 },
+    none: { tech:'',    rat:'No signal', bandLabel:'—', noSignal:true }
+  };
   var speedPollTimer = null;
   var nativeSpeedServer = '';
   function nativeParse(s){
@@ -1580,6 +1619,17 @@
       if (nativeKeepaliveAlert && !warn) {
         warn = 'NR PDU idle-suspend detect hua — keepalive + auto data-refresh active. Agar speed zero ho to B5+B40 combo ON karein.';
       }
+    } else if (!NATIVE && previewServing && !state.demoWeak) {
+      var ps = previewServing;
+      d = {
+        rat: ps.rat, band: ps.bandLabel,
+        rsrp: ps.rsrp != null ? String(ps.rsrp) : '—',
+        sinr: ps.sinr != null ? String(ps.sinr) : '—',
+        pci: ps.pci != null ? String(ps.pci) : '—',
+        bw: ps.bw || '—', q: ps.noSignal ? 'No signal' : '', qc: ps.noSignal ? 'weak' : '', fill: 0
+      };
+      note = 'Connected: ' + ps.bandLabel + ' · interactive preview';
+      warn = '';
     } else {
       var sQs = qualityScore(parseInt(d.rsrp, 10), parseInt(d.sinr, 10));
       if (sQs) { d.q = sQs.label; d.qc = sQs.qc; d.fill = sQs.fill; qs = sQs; }
@@ -1601,6 +1651,19 @@
     $('mSinr').textContent = d.sinr;
     $('mPci').textContent = d.pci;
     $('mBw').textContent = d.bw;
+
+    var src = (NATIVE && nativeServing && nativeServing.ok && !state.demoWeak)
+      ? nativeServing : (!NATIVE && previewServing ? previewServing : null);
+    var is5g = /5G|NR/i.test(d.rat), isNone = d.rat === 'No signal';
+    var ct = $('connTag');
+    ct.textContent = isNone ? '—' : (is5g ? '5G' : '4G');
+    ct.className = 'conn-tag' + (isNone ? ' none' : (is5g ? '' : ' lte'));
+    $('connBand').textContent = d.band;
+    var cDetail = src
+      ? ((src.tech === 'nr' ? 'NR_SA' : (src.tech === 'lte' ? 'LTE' : '—'))
+          + (src.arfcn ? ' · ARFCN ' + src.arfcn : (src.earfcn ? ' · EARFCN ' + src.earfcn : '')))
+      : 'modem';
+    $('connDetail').textContent = cDetail + ' · ' + d.bw;
 
     var qb = $('qBadge');
     qb.textContent = d.q;
@@ -3231,6 +3294,19 @@
     tChip.classList.add('active');
   }
   applyTheme(savedTheme);
+  /* ---------- interactive preview: simulate connected 4G/5G band ---------- */
+  document.querySelectorAll('#simChips .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      document.querySelectorAll('#simChips .chip').forEach(function(c){ c.classList.remove('active'); });
+      chip.classList.add('active');
+      previewServing = SIM_CELLS[chip.dataset.sim] || null;
+      state.demoWeak = false;
+      if (previewServing) { drawSpark(previewServing.rsrp); drawSinrSpark(previewServing.sinr); }
+      renderHero();
+      toast('Connected band (preview): ' + (previewServing ? previewServing.bandLabel : '—'));
+    });
+  });
+
   buildGaugeTicks();
   setGauge(0);
   paintPhases('', false);
