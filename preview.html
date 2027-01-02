@@ -233,6 +233,10 @@
 
   /* band lock */
   .pill-active{font-size:10px;font-weight:800;color:#047857;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:99px;padding:4px 9px;white-space:nowrap}
+  .combo-head{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b}
+  .combo-hint{font-size:9.5px;font-weight:700;letter-spacing:0;text-transform:none;color:#94a3b8}
+  .combo-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .combo-row .chip{font-size:10.5px;padding:6px 10px}
   .band-list{display:flex;flex-direction:column;gap:7px;margin-top:12px}
   .b-auto{display:flex;align-items:center;gap:10px;width:100%;padding:9px 11px;border-radius:15px;border:1px solid #e3e8f2;background:#f8fafc;font-family:inherit;cursor:pointer;text-align:left;color:#334155;transition:transform .12s ease,background .2s ease,border-color .2s ease}
   .b-auto:active{transform:scale(.985)}
@@ -682,8 +686,15 @@
             </div>
             <span class="pill-active" id="lockActivePill">n28</span>
           </div>
-          <p class="desc">Har band ka apna toggle — <b>ON karte hi wahi band lock</b> (Shizuku se). Ek saath 4 band tak; sab OFF = Auto (all bands unlocked).</p>
+          <p class="desc">Har band ka apna toggle — <b>ON karte hi wahi band lock</b> (Shizuku se). Upar <b>Band combos</b> se ek tap me B5+B40 / B3+B40 / n28+n78 apply karein. Ek saath 4 band tak; sab OFF = Auto (all bands unlocked).</p>
           <div class="fw-note" id="fwNote" hidden><b>Shizuku band-lock status:</b> <span id="fwNoteErr">System selection channels await kar rahe hain</span>. Band lock ke liye NetMonster jaise doosre band-lock apps band kar dein.</div>
+
+          <div class="combo-head">Band combos <span class="combo-hint">1 tap · max 4 bands</span></div>
+          <div class="chips combo-row" id="comboRow">
+            <button class="chip combo" data-combo="b5b40">B5+B40 · coverage + speed</button>
+            <button class="chip combo" data-combo="b3b40">B3+B40 · balance + speed</button>
+            <button class="chip combo" data-combo="n28n78">n28+n78 · 5G low + high</button>
+          </div>
 
           <div class="band-list" id="bandList">
             <button class="b-auto" id="autoTile" aria-pressed="false">
@@ -1139,11 +1150,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
             </span>
             <span class="set-label">About</span>
-            <span class="val">v1.2.0</span>
+            <span class="val">v1.2.1</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="set-panel">
-            <p><b>5G Band Pilot v1.2.0</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+            <p><b>5G Band Pilot v1.2.1</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
           </div>
         </div>
       </section>
@@ -1341,6 +1352,11 @@
   }
 
   var BAND_ORDER = ['n28', 'n78', 'b5', 'b3', 'b40'];
+  var COMBOS = {
+    b5b40:  { label:'B5+B40',  keys:['b5','b40'] },
+    b3b40:  { label:'B3+B40',  keys:['b3','b40'] },
+    n28n78: { label:'n28+n78', keys:['n28','n78'] }
+  };
   var BAND_INFO = {
     n28: { tag:'n28', short:'n28 · 700 (10 MHz)', rat:'5g' },
     n78: { tag:'n78', short:'n78 · 3500 (100 MHz)', rat:'5g' },
@@ -1601,6 +1617,12 @@
     autoTile.classList.toggle('active', isAuto);
     autoTile.setAttribute('aria-pressed', isAuto ? 'true' : 'false');
     $('autoState').textContent = isAuto ? 'Active' : 'Off';
+    document.querySelectorAll('#comboRow .chip').forEach(function(c){
+      var cb = COMBOS[c.dataset.combo];
+      var match = !!cb && enabledBands().length === cb.keys.length
+        && cb.keys.every(function(k){ return !!state.bands[k]; });
+      c.classList.toggle('active', match);
+    });
     $('lockActivePill').textContent = lockLabelShort();
     var canForce = nr.length > 0 || (!!NATIVE && nativeLockBlocked);
     var lsum = $('lockSummary');
@@ -2366,6 +2388,46 @@
   }
   document.querySelectorAll('.bt-row').forEach(function(btn){
     btn.addEventListener('click', function(){ onBandToggle(btn.dataset.band); });
+  });
+
+  /* ---------- one-tap band combos ---------- */
+  document.querySelectorAll('#comboRow .chip').forEach(function(chip){
+    chip.addEventListener('click', function(){
+      var cb = COMBOS[chip.dataset.combo];
+      if (!cb) return;
+      var prev = {
+        bands: { n28: state.bands.n28, n78: state.bands.n78, b5: state.bands.b5, b3: state.bands.b3, b40: state.bands.b40 },
+        force5g: state.force5g, mode: state.mode, inFallback: state.inFallback
+      };
+      resetFallbackDemo();
+      BAND_ORDER.forEach(function(k){ state.bands[k] = cb.keys.indexOf(k) !== -1; });
+      if (!nrBands().length) {
+        state.force5g = false;
+        if (state.mode === 'nr') state.mode = 'auto';
+      }
+      if (NATIVE) {
+        var r = nativeApplyLock(false);
+        if (!r.ok) {
+          state.bands = prev.bands; state.force5g = prev.force5g;
+          state.mode = prev.mode; state.inFallback = prev.inFallback;
+          noteLockBlocked(r);
+          render();
+          toast('Combo fail: ' + (r.error || 'Shizuku error'));
+          log('Combo fail: ' + cb.label + ' · ' + (r.error || 'unknown'), 'amber');
+          return;
+        }
+        applyRegisterNet();
+        render();
+        toast('Combo: ' + cb.label + ' · ' + lockLabelShort() + ' · verified');
+        log('Band combo: ' + cb.label + ' (' + lockLabel() + ') · verified', 'green');
+        triggerAutoTest();
+        return;
+      }
+      render();
+      toast('Combo: ' + cb.label + ' · ' + lockLabelShort() + ' (preview)');
+      log('Band combo: ' + cb.label + ' (' + lockLabel() + ')', 'green');
+      triggerAutoTest();
+    });
   });
 
   /* ---------- auto (all bands unlocked) ---------- */
