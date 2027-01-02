@@ -87,6 +87,10 @@ final class BandProtocol {
             if ("set_mode".equals(cmd)) return setMode(req, subId).toString();
             if ("register".equals(cmd)) return register(req, subId).toString();
             if ("register_auto".equals(cmd)) return registerAuto(subId).toString();
+            if ("keepalive".equals(cmd)) {
+                PduKeepalive.setEnabled(req.optBoolean("on", true));
+                return ok().put("keepalive", PduKeepalive.status()).toString();
+            }
             return error("Unknown command: " + cmd).toString();
         } catch (Throwable t) {
             return error(rootMessage(t)).toString();
@@ -556,6 +560,12 @@ final class BandProtocol {
         return new int[0];
     }
 
+    /** True if the spec list allows 5G NR (keepalive needed for Jio NR SA PDU). */
+    private static boolean hasNrSpec(List<Object> specs) throws Exception {
+        for (Object s : specs) if (ranOf(s) == RAN_NGRAN) return true;
+        return false;
+    }
+
     /**
      * Builds RadioAccessSpecifier list matching NetMonster's system-selection-channels semantics.
      * auto + NR-only selection keeps baseline LTE bands so weak-5G fallback can still work.
@@ -600,6 +610,8 @@ final class BandProtocol {
         out.put("inFallback", fallbackFile(subId).exists());
         try {
             List<Object> cur = getChannels(subId);
+            PduKeepalive.sync(hasNrSpec(cur));
+            out.put("keepalive", PduKeepalive.status());
             String enc = encodeChannels(cur);
             String orig = readOriginalChannels(subId);
             out.put("channelApi", true);
@@ -667,6 +679,7 @@ final class BandProtocol {
             if (!match) {
                 throw new IllegalStateException("Modem ne lock verify nahi kiya (readback mismatch)");
             }
+            PduKeepalive.sync(hasNrSpec(after));
 
             if (!temp) saveSelection(subId, bands, mode);
             setFallbackMarker(subId, temp);
@@ -702,6 +715,7 @@ final class BandProtocol {
             if (!target.isEmpty() && !specsMatch(target, after)) {
                 throw new IllegalStateException("Modem ne unlock verify nahi kiya (readback mismatch)");
             }
+            PduKeepalive.sync(hasNrSpec(after));
             clearSelection(subId);
             setFallbackMarker(subId, false);
             JSONObject out = ok();
@@ -742,6 +756,7 @@ final class BandProtocol {
             if (!specsMatch(target, after)) {
                 throw new IllegalStateException("Modem ne mode verify nahi kiya (readback mismatch)");
             }
+            PduKeepalive.sync(hasNrSpec(after));
             if (sel != null) saveSelection(subId, bands, mode);
             setFallbackMarker(subId, false);
             return ok().put("mode", mode);

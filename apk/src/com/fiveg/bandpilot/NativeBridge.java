@@ -81,4 +81,15 @@ final class NativeBridge {
     public void saveSignalLog(String csv) {
         MainActivity.saveCsv(activity, csv == null ? "" : csv);
     }
+
+    @JavascriptInterface
+    public String setKeepalive(boolean on) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("on", on);
+            return activity.shizuku.callLock("keepalive", o.toString());
+        } catch (Throwable t) {
+            return "{\"ok\":false}";
+        }
+    }
 }

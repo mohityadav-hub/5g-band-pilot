@@ -586,6 +586,10 @@
           </div>
           <div class="mode-note" id="modeNote">Mode: Auto · Lock: n28 · ARFCN 156510</div>
           <div class="warn" id="warn" hidden></div>
+          <button class="btn-retry5g" id="pduLteBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-5M12 20V9M19 20V4"/></svg>
+            LTE Speed combo ON (B5+B40)
+          </button>
           <button class="btn-retry5g" id="allowFallbackBtn" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.4 3 8.3 7.5 9.8 4.5-1.5 7.5-5.4 7.5-9.8V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
             Allow LTE fallback (Auto)
@@ -1112,6 +1116,24 @@
           </div>
         </div>
 
+        <div class="set-card" data-toggle="keepalive">
+          <button class="set-head" aria-expanded="false">
+            <span class="set-ic" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:#047857">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.2c0 4.4 3 8.3 7.5 9.8 4.5-1.5 7.5-5.4 7.5-9.8V6L12 3Z"/><path d="m8.8 12.2 2.2 2.2 4.2-4.4"/></svg>
+            </span>
+            <span class="set-label">5G PDU keepalive</span>
+            <span class="val">On</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="set-panel">
+            <p>Jio NR SA (n78) PDU ~10–20s idle par suspend ho jata hai — speed ek baar aakar zero hoti hai. Har 9s ka chhota ping (~2 KB/min) PDU zinda rakhta hai; 3 fail par mobile data auto-refresh hota hai.</p>
+            <div class="row-between">
+              <span class="rt">Keepalive ON rakhein</span>
+              <button class="switch sm on" data-sw="keepalive" role="switch" aria-checked="true" aria-label="5G PDU keepalive"><span></span></button>
+            </div>
+          </div>
+        </div>
+
         <div class="set-card">
           <button class="set-head" aria-expanded="false">
             <span class="set-ic" style="background:linear-gradient(135deg,#ecfeff,#cffafe);color:#0e7490">
@@ -1168,11 +1190,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
             </span>
             <span class="set-label">About</span>
-            <span class="val">v1.2.2</span>
+            <span class="val">v1.2.3</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="set-panel">
-            <p><b>5G Band Pilot v1.2.2</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+            <p><b>5G Band Pilot v1.2.3</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, 5G PDU keepalive + auto data-bearer recovery (Jio NR SA idle-suspend fix), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
           </div>
         </div>
       </section>
@@ -1226,7 +1248,8 @@
     pending: false,
     vibrate: true,
     refresh: 2,
-    theme: 'System'
+    theme: 'System',
+    keepalive: true
   };
   var timer = null;
 
@@ -1246,6 +1269,7 @@
   var ratSwitchCount = 0, nativeLastRat = '', ratSwitchTimes = [];
   var qualityShown = null, qualityCandidate = null, qualitySince = 0;
   var nativeStrongSince = 0, nativeWeakNrSince = 0, nativeGuardAt = 0, nativeGuardActive = false;
+  var nativeKeepaliveAlert = false;
   var signalLog = [];
   var rsrpHistory = [];
   var speedPollTimer = null;
@@ -1553,6 +1577,9 @@
       if (nativeGuardActive && !warn) {
         warn = 'NR only me signal bahut weak (' + d.rsrp + ' dBm / ' + d.sinr + ' dB) — LTE fallback allow karein ya Unlock All.';
       }
+      if (nativeKeepaliveAlert && !warn) {
+        warn = 'NR PDU idle-suspend detect hua — keepalive + auto data-refresh active. Agar speed zero ho to B5+B40 combo ON karein.';
+      }
     } else {
       var sQs = qualityScore(parseInt(d.rsrp, 10), parseInt(d.sinr, 10));
       if (sQs) { d.q = sQs.label; d.qc = sQs.qc; d.fill = sQs.fill; qs = sQs; }
@@ -1563,7 +1590,8 @@
     var servingFallback = !!(NATIVE && nativeServing && nativeServing.ok && !state.demoWeak
         && nr.length > 0 && nativeServing.tech === 'lte');
     return { d:d, note:note, warn:warn, noteCls:noteCls, servingFallback:servingFallback,
-      qDetail:detail, guard:NATIVE && nativeGuardActive && !state.demoWeak };
+      qDetail:detail, guard:NATIVE && nativeGuardActive && !state.demoWeak,
+      pduAlert:NATIVE && nativeKeepaliveAlert && !state.demoWeak && comboActiveKey() !== 'b5b40' };
   }
   function renderHero(){
     var h = heroDisplay(), d = h.d;
@@ -1593,6 +1621,8 @@
     if (retryBtn) retryBtn.hidden = !h.servingFallback;
     var guardBtn = $('allowFallbackBtn');
     if (guardBtn) guardBtn.hidden = !h.guard;
+    var pduBtn = $('pduLteBtn');
+    if (pduBtn) pduBtn.hidden = !h.pduAlert;
     drawSpark(null);
   }
 
@@ -2642,6 +2672,15 @@
     }
   });
 
+  /* ---------- PDU stall -> one-tap LTE Speed combo ---------- */
+  $('pduLteBtn').addEventListener('click', function(){
+    nativeKeepaliveAlert = false;
+    if (comboActiveKey() !== 'b5b40') {
+      var b5b40 = document.querySelector('#comboList .combo-item[data-combo="b5b40"]');
+      if (b5b40) b5b40.click();
+    } else renderHero();
+  });
+
   /* ---------- signal log CSV export ---------- */
   $('exportLogBtn').addEventListener('click', function(){
     var csv = 'time,rat,band,rsrp_dbm,sinr_db,pci,arfcn,earfcn\n' + signalLog.join('\n') + '\n';
@@ -2839,6 +2878,15 @@
       var val = card ? card.querySelector('.set-head .val') : null;
       if (val) val.textContent = state[key] ? 'On' : 'Off';
       if (key === 'vibrate' && state.vibrate) haptic();
+      if (key === 'keepalive') {
+        try { localStorage.setItem('bandpilot_keepalive', state.keepalive ? '1' : '0'); } catch(e){}
+        if (NATIVE && NATIVE.setKeepalive) {
+          try { NATIVE.setKeepalive(state.keepalive); } catch(e){}
+          log('5G PDU keepalive: ' + (state.keepalive ? 'ON' : 'OFF'), 'blue');
+        }
+        toast('5G PDU keepalive: ' + (state.keepalive ? 'ON' : 'OFF'));
+        return;
+      }
       toast((key === 'vibrate' ? 'Vibrate on switch' : key) + ': ' + (state[key] ? 'ON' : 'OFF'));
     });
   });
@@ -2947,6 +2995,8 @@
       nativeLockBlocked = false;
       setFwNote('');
     }
+    var ka = st.keepalive;
+    nativeKeepaliveAlert = !!(ka && ka.nrActive && (ka.resets > 0 || ka.fails >= 2));
     if (!nativeSelectionSynced) {
       nativeSelectionSynced = true;
       if (st.selection && st.selection.bands) {
@@ -3161,6 +3211,18 @@
     btn.addEventListener('click', function(){ activateTab(btn.dataset.tab); });
   });
 
+  try {
+    var savedKa = localStorage.getItem('bandpilot_keepalive');
+    if (savedKa === '0') {
+      state.keepalive = false;
+      var kaSw = document.querySelector('[data-sw="keepalive"]');
+      if (kaSw) { kaSw.classList.remove('on'); kaSw.setAttribute('aria-checked', 'false'); }
+      var kaCard = kaSw ? kaSw.closest('.set-card') : null;
+      var kaVal = kaCard ? kaCard.querySelector('.set-head .val') : null;
+      if (kaVal) kaVal.textContent = 'Off';
+    }
+    if (NATIVE && NATIVE.setKeepalive) NATIVE.setKeepalive(state.keepalive);
+  } catch(e){}
   var savedTheme = 'System';
   try { savedTheme = localStorage.getItem('bandpilot_theme') || 'System'; } catch(e){}
   var tChip = document.querySelector('#themeChips .chip[data-theme="' + savedTheme + '"]');

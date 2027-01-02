@@ -21,6 +21,7 @@ public class ShizukuUserService extends Binder {
     @Override
     protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) throws android.os.RemoteException {
         if (code == TRANSACTION_DESTROY) {
+            PduKeepalive.stop();
             System.exit(0);
             return true;
         }

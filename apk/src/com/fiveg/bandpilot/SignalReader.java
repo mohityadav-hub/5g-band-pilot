@@ -214,7 +214,8 @@ final class SignalReader {
         JSONObject o = new JSONObject();
         o.put("bandKey", bandKey);
         o.put("bandLabel", bandLabel);
-        o.put("pci", pci >= 0 ? pci : JSONObject.NULL);
+        // NR PCI valid range is 0..1007; Integer.MAX_VALUE is Android's "unavailable" sentinel.
+        o.put("pci", (pci >= 0 && pci <= 1007) ? pci : JSONObject.NULL);
         o.put("arfcn", arfcn > 0 ? arfcn : JSONObject.NULL);
         o.put("bw", bw);
         return o;
@@ -296,7 +297,8 @@ final class SignalReader {
         JSONObject o = new JSONObject();
         o.put("bandKey", bandKey);
         o.put("bandLabel", bandLabel);
-        o.put("pci", pci >= 0 ? pci : JSONObject.NULL);
+        // LTE PCI valid range is 0..503; MAX_VALUE is Android's "unavailable" sentinel.
+        o.put("pci", (pci >= 0 && pci <= 503) ? pci : JSONObject.NULL);
         o.put("earfcn", earfcn > 0 ? earfcn : JSONObject.NULL);
         o.put("bw", bw);
         return o;
