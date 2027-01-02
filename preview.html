@@ -1220,11 +1220,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.2"/></svg>
             </span>
             <span class="set-label">About</span>
-            <span class="val">v1.2.4</span>
+            <span class="val">v1.2.5</span>
             <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div class="set-panel">
-            <p><b>5G Band Pilot v1.2.4</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, 5G PDU keepalive + auto data-bearer recovery (Jio NR SA idle-suspend fix), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
+            <p><b>5G Band Pilot v1.2.5</b> · Shizuku only. Band lock Android <b>ITelephony.setSystemSelectionChannels</b> (RadioAccessSpecifier) se — NetMonster ka Shizuku path — jisse n28/n78 + B5/B3/B40 lock, channel/ARFCN pin, LTE only / NR only / Auto mode aur Smart Auto-Fallback sab shell UID par kaam karte hain. Live signal monitor (RAT, band, RSRP, SINR, PCI, BW, RSRP+SINR composite quality score, trend sparklines, NR↔LTE switch counter, CSV signal log), hysteresis-based Smart Auto-Fallback + weak-NR guard, 5G PDU keepalive + auto data-bearer recovery (Jio NR SA idle-suspend fix), Auto-unlock if no signal, manual Jio 405 858 pin, vibration, refresh interval, Light/Dark/AMOLED themes aur smooth time-bounded Speed Test (Cloudflare/OVH mirrors, saved history + live-band comparison) bhi shamil hain. Motorola ka <i>motoexttelephony</i> OEM path shell UID 2000 par block hota hai, isliye use nahi kiya jata. Ek waqt me sirf ek band-lock app chalayein (NetMonster band lock off rakhein).</p>
           </div>
         </div>
       </section>
@@ -1315,6 +1315,39 @@
   var nativeSpeedServer = '';
   function nativeParse(s){
     try { return JSON.parse(s); } catch(e){ return null; }
+  }
+  /* Non-blocking Shizuku calls: JS thread never waits for the modem callback. */
+  var nativeReqQueue = [];
+  var ASYNC_METHODS = {
+    apply: 'applyLockAsync', unlock: 'unlockAllAsync',
+    mode: 'setModeAsync', register: 'registerNetworkAsync'
+  };
+  function nativeAsync(kind, payload){
+    var fn = ASYNC_METHODS[kind];
+    if (!NATIVE || !fn || !NATIVE[fn]) return Promise.resolve(null);
+    return new Promise(function(resolve){
+      nativeReqQueue.push({ kind: kind, resolve: resolve });
+      try {
+        if (kind === 'apply') NATIVE[fn](JSON.stringify(payload));
+        else if (kind === 'unlock') NATIVE[fn]();
+        else NATIVE[fn](payload);
+      } catch(e) { nativeReqQueue.pop(); resolve({ ok:false, error:String(e) }); }
+    });
+  }
+  window.__bandPilotCb = function(kind, raw){
+    var item = nativeReqQueue.shift();
+    if (item) item.resolve(nativeParse(raw) || { ok:false, error:'Native response galat' });
+  };
+  function nativeCall(kind, payload){
+    if (NATIVE && ASYNC_METHODS[kind] && NATIVE[ASYNC_METHODS[kind]]) return nativeAsync(kind, payload);
+    var raw = null;
+    try {
+      if (kind === 'apply') raw = NATIVE.applyLock(JSON.stringify(payload));
+      else if (kind === 'unlock') raw = NATIVE.unlockAll();
+      else if (kind === 'mode') raw = NATIVE.setMode(payload);
+      else if (kind === 'register') raw = NATIVE.registerNetwork(payload);
+    } catch(e) { return Promise.resolve({ ok:false, error:String(e) }); }
+    return Promise.resolve(nativeParse(raw) || { ok:false, error:'Native response galat' });
   }
 
   /* ---------- speed test state ---------- */
@@ -2363,7 +2396,7 @@
 
   /* ---------- RAT mode tiles ---------- */
   document.querySelectorAll('.mode').forEach(function(btn){
-    btn.addEventListener('click', function(){
+    btn.addEventListener('click', async function(){
       var m = btn.dataset.mode;
       if (m === state.mode && !state.inFallback) return;
       if (m === 'nr' && nrBands().length === 0 && !(NATIVE && nativeLockBlocked)) {
@@ -2378,7 +2411,9 @@
       state.inFallback = false;
       state.pending = false;
       if (NATIVE) {
-        var mr = nativeParse(NATIVE.setMode(nativeEffectiveMode()));
+        render();
+        toast('Mode · applying…');
+        var mr = await nativeCall('mode', nativeEffectiveMode());
         if (!mr || !mr.ok) {
           state.mode = prevMode;
           state.inFallback = wasFallbackMode;
@@ -2389,7 +2424,7 @@
         }
         if (wasFallbackMode) {
           // Leaving a temporary fallback: restore the user's full band lock on the modem.
-          var lr = nativeApplyLock(false);
+          var lr = await nativeApplyLock(false);
           if (!lr.ok) {
             state.mode = prevMode;
             state.inFallback = true;
@@ -2437,7 +2472,7 @@
     nativeLockBlocked = true;
     setFwNote(r.error || 'ADB Shell is not allowed to call this API');
   }
-  function nativeApplyLock(temp){
+  async function nativeApplyLock(temp){
     if (!NATIVE) return { ok: true };
     var ch = chanEligible();
     var payload = {
@@ -2446,11 +2481,11 @@
       temp: !!temp,
       arfcn: (state.channelLock && ch) ? liveArfcnFor(ch) : 0
     };
-    var r = nativeParse(NATIVE.applyLock(JSON.stringify(payload)));
+    var r = await nativeCall('apply', payload);
     if (r && r.ok) nativeLastLocalChange = Date.now();
     return r || { ok: false, error: 'Native bridge ne jawab nahi diya' };
   }
-  function onBandToggle(k){
+  async function onBandToggle(k){
     var on = !state.bands[k];
     if (on && enabledBands().length >= 4) {
       toast('Max 4 bands ek waqt me — pehle koi ek band OFF karein');
@@ -2467,7 +2502,9 @@
       if (state.mode === 'nr') state.mode = 'auto';
     }
     if (NATIVE) {
-      var r = nativeApplyLock(false);
+      render(); // optimistic UI — never freeze while modem applies
+      toast('Applying ' + BAND_INFO[k].tag + '…');
+      var r = await nativeApplyLock(false);
       if (!r.ok) {
         state.bands = prev.bands; state.force5g = prev.force5g; state.mode = prev.mode;
         state.inFallback = prev.inFallback;
@@ -2514,7 +2551,7 @@
 
   /* ---------- band combo toggles (ON = apply pair, OFF = Auto) ---------- */
   document.querySelectorAll('#comboList .combo-item').forEach(function(item){
-    item.addEventListener('click', function(){
+    item.addEventListener('click', async function(){
       var key = item.dataset.combo, cb = COMBOS[key];
       if (!cb) return;
       var wasOn = comboActiveKey() === key;
@@ -2530,7 +2567,9 @@
       }
       var title = wasOn ? 'Combo OFF — sab bands Auto' : ('Combo ON: ' + cb.label + ' · ' + lockLabelShort());
       if (NATIVE) {
-        var r = nativeApplyLock(false);
+        render();
+        toast(title + ' · applying…');
+        var r = await nativeApplyLock(false);
         if (!r.ok) {
           state.bands = prev.bands; state.force5g = prev.force5g;
           state.mode = prev.mode; state.inFallback = prev.inFallback;
@@ -2556,7 +2595,7 @@
   });
 
   /* ---------- auto (all bands unlocked) ---------- */
-  $('autoTile').addEventListener('click', function(){
+  $('autoTile').addEventListener('click', async function(){
     if (!enabledBands().length) {
       toast('Pehle se Auto hai — koi band locked nahi');
       return;
@@ -2570,7 +2609,9 @@
     state.force5g = false;
     if (state.mode === 'nr') state.mode = 'auto';
     if (NATIVE) {
-      var r = nativeApplyLock(false);
+      render();
+      toast('Auto · applying…');
+      var r = await nativeApplyLock(false);
       if (!r.ok) {
         state.bands = prev.bands; state.force5g = prev.force5g; state.mode = prev.mode;
         state.inFallback = prev.inFallback;
@@ -2593,13 +2634,14 @@
   });
 
   /* ---------- unlock all ---------- */
-  $('unlockAllBtn').addEventListener('click', function(){
+  $('unlockAllBtn').addEventListener('click', async function(){
     var prev = {
       bands: { n28: state.bands.n28, n78: state.bands.n78, b5: state.bands.b5, b3: state.bands.b3, b40: state.bands.b40 },
       force5g: state.force5g, mode: state.mode
     };
     if (NATIVE) {
-      var r = nativeParse(NATIVE.unlockAll());
+      toast('Unlock All · applying…');
+      var r = await nativeCall('unlock', {});
       if (!r || !r.ok) {
         noteLockBlocked(r);
         render();
@@ -2613,7 +2655,7 @@
       state.mode = 'auto';
       render();
       nativeLastLocalChange = Date.now();
-      try { if (NATIVE.registerNetwork) NATIVE.registerNetwork(false); } catch(e){}
+      registerNetAsync(false);
       if (r.verified) {
         log('Unlock all — original bands restore · modem verified', 'blue');
         toast(r.warning || 'Unlock all — all bands restored (verified)');
@@ -2635,7 +2677,7 @@
   });
 
   /* ---------- force 5g only ---------- */
-  $('forceSwitch').addEventListener('click', function(){
+  $('forceSwitch').addEventListener('click', async function(){
     if (!nrBands().length && !(NATIVE && nativeLockBlocked)) {
       toast('Pehle koi 5G band (n28 / n78) ON karein');
       return;
@@ -2644,7 +2686,9 @@
     var prevEffMode = nativeEffectiveMode();
     state.force5g = !state.force5g;
     if (NATIVE) {
-      var r = nativeParse(NATIVE.setMode(nativeEffectiveMode()));
+      render();
+      toast('Force 5G · applying…');
+      var r = await nativeCall('mode', nativeEffectiveMode());
       if (!r || !r.ok) {
         state.force5g = !state.force5g;
         render();
@@ -2653,11 +2697,11 @@
       }
       if (wasFallbackForce) {
         state.inFallback = false;
-        var flr = nativeApplyLock(false);
+        var flr = await nativeApplyLock(false);
         if (!flr.ok) {
           state.force5g = !state.force5g;
           state.inFallback = true;
-          try { NATIVE.setMode(prevEffMode); } catch(e){}
+          nativeCall('mode', prevEffMode);
           render();
           log('Force 5G lock restore fail: ' + (flr.error || 'unknown'), 'amber');
           toast('Force 5G lock restore fail: ' + (flr.error || 'Shizuku/Moto error'));
@@ -2673,7 +2717,7 @@
   });
 
   /* ---------- channel lock ---------- */
-  $('chanSwitch').addEventListener('click', function(){
+  $('chanSwitch').addEventListener('click', async function(){
     var ch = chanEligible();
     if (!ch) {
       toast(nrBands().length === 0
@@ -2684,7 +2728,9 @@
     if (NATIVE) {
       var prevCh = state.channelLock;
       state.channelLock = !state.channelLock;
-      var r = nativeApplyLock(false);
+      render();
+      toast('Channel lock · applying…');
+      var r = await nativeApplyLock(false);
       if (!r.ok) {
         state.channelLock = prevCh;
         render();
@@ -2705,9 +2751,10 @@
   });
 
   /* ---------- one-tap retry 5G when serving LTE under a 5G lock ---------- */
-  $('retry5gBtn').addEventListener('click', function(){
+  $('retry5gBtn').addEventListener('click', async function(){
     if (!NATIVE || !nativeServing || nativeServing.tech !== 'lte') return;
-    var r = nativeApplyLock(false);
+    toast('Retry 5G · applying…');
+    var r = await nativeApplyLock(false);
     if (r && r.ok) {
       nativeWeakSince = 0; nativeNoSignalSince = 0;
       haptic();
@@ -2720,11 +2767,13 @@
   });
 
   /* ---------- quality guard: allow LTE fallback from NR-only ---------- */
-  $('allowFallbackBtn').addEventListener('click', function(){
+  $('allowFallbackBtn').addEventListener('click', async function(){
     if (!NATIVE) return;
     nativeGuardActive = false; nativeWeakNrSince = 0;
     state.mode = 'auto'; state.force5g = false;
-    var r = nativeParse(NATIVE.setMode('auto'));
+    render();
+    toast('Auto (LTE fallback) · applying…');
+    var r = await nativeCall('mode', 'auto');
     if (r && r.ok) {
       haptic();
       log('Quality guard: Auto mode (LTE fallback allowed)', 'green');
@@ -2777,19 +2826,24 @@
   });
 
   /* ---------- register network (manual Jio 405 858 pin) ---------- */
-  function applyRegisterNet(){
-    if (!NATIVE || !state.registerNet || !NATIVE.registerNetwork) return;
-    try {
-      var r = nativeParse(NATIVE.registerNetwork(true));
+  function registerNetAsync(on){
+    if (!NATIVE) return;
+    nativeCall('register', on).then(function(r){
       if (r && !r.ok) log('Jio pin best-effort: ' + (r.error || 'failed'), 'amber');
-    } catch(e){}
+    });
   }
-  $('regSwitch').addEventListener('click', function(){
+  function applyRegisterNet(){
+    if (NATIVE && state.registerNet) registerNetAsync(true);
+  }
+  $('regSwitch').addEventListener('click', async function(){
     state.registerNet = !state.registerNet;
     render();
-    if (NATIVE && NATIVE.registerNetwork) {
-      var r = nativeParse(NATIVE.registerNetwork(state.registerNet));
+    if (NATIVE) {
+      toast('Register network · applying…');
+      var r = await nativeCall('register', state.registerNet);
       if (r && !r.ok) {
+        state.registerNet = !state.registerNet;
+        render();
         toast('Register network fail: ' + (r.error || 'Shizuku error'));
         log('Register network fail: ' + (r.error || 'unknown'), 'amber');
         return;
@@ -3145,7 +3199,7 @@
     renderHero();
     renderChannelHint();
   }
-  function nativeAutoFallback(sig){
+  async function nativeAutoFallback(sig){
     if (!NATIVE || !sig || !sig.ok || state.demoWeak || state.pending) return;
     if (nativeLockBlocked) { nativeWeakSince = 0; return; }
     if (state.mode !== 'auto' || state.force5g || !state.fallback) { nativeWeakSince = 0; return; }
@@ -3158,7 +3212,7 @@
       else if (!nativeStrongSince) nativeStrongSince = Date.now();
       if (nativeStrongSince && Date.now() - nativeStrongSince >= 30000) {
         nativeStrongSince = 0; nativeFallbackAt = Date.now();
-        var rr = nativeApplyLock(false);
+        var rr = await nativeApplyLock(false);
         if (rr && rr.ok) {
           state.inFallback = false; nativeWeakSince = 0;
           haptic();
@@ -3167,7 +3221,7 @@
         }
       } else if (Date.now() - nativeFallbackAt > 120000) {
         nativeFallbackAt = Date.now();
-        var rr2 = nativeApplyLock(false);
+        var rr2 = await nativeApplyLock(false);
         if (rr2 && rr2.ok) {
           state.inFallback = false; nativeWeakSince = 0;
           log('Recovery safetynet: 120s ke baad 5G retry', 'blue');
@@ -3187,7 +3241,7 @@
         nativeWeakSince = 0;
         var lteOnly = { n28: false, n78: false, b5: lteUse.indexOf('b5') !== -1, b3: lteUse.indexOf('b3') !== -1, b40: lteUse.indexOf('b40') !== -1 };
         var payload = { bands: lteOnly, mode: 'auto', temp: true };
-        var r = nativeParse(NATIVE.applyLock(JSON.stringify(payload)));
+        var r = await nativeCall('apply', payload);
         if (r && r.ok) {
           state.inFallback = true; nativeFallbackAt = Date.now();
           haptic();
@@ -3200,16 +3254,16 @@
       nativeWeakSince = 0;
     }
   }
-  function nativeAutoUnlock(sig){
+  async function nativeAutoUnlock(sig){
     if (!NATIVE || !sig || !sig.ok || state.demoWeak || state.pending) return;
     var locked = enabledBands().length > 0 || state.inFallback;
     if (!state.autoUnlock || !locked || !sig.noSignal) { nativeNoSignalSince = 0; return; }
     if (!nativeNoSignalSince) nativeNoSignalSince = Date.now();
     if (Date.now() - nativeNoSignalSince >= state.autoUnlockSec * 1000) {
       nativeNoSignalSince = 0;
-      var r = nativeParse(NATIVE.unlockAll());
+      var r = await nativeCall('unlock', {});
       if (r && r.ok) {
-        try { if (NATIVE.registerNetwork) NATIVE.registerNetwork(false); } catch(e){}
+        registerNetAsync(false);
         resetFallbackDemo();
         BAND_ORDER.forEach(function(k){ state.bands[k] = false; });
         state.force5g = false; state.mode = 'auto'; state.inFallback = false;

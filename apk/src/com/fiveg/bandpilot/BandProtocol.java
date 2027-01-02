@@ -249,7 +249,7 @@ final class BandProtocol {
         BoolCb cb = new BoolCb();
         Object consumer = boolConsumer(cb);
         m.invoke(ph, specs, subId, consumer);
-        if (!cb.latch.await(7, TimeUnit.SECONDS)) {
+        if (!cb.latch.await(4, TimeUnit.SECONDS)) {
             throw new IllegalStateException("Modem ne band selection ka jawab nahi diya (timeout)");
         }
         if (cb.result == null || !cb.result) {

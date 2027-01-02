@@ -242,6 +242,13 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) {}
     }
 
+    void evalJs(final String script) {
+        runOnUiThread(() -> {
+            try { if (webView != null) webView.evaluateJavascript(script, null); }
+            catch (Throwable ignored) {}
+        });
+    }
+
     int getDataSubId() {
         int cached = dataSubId;
         if (cached > 0) return cached;

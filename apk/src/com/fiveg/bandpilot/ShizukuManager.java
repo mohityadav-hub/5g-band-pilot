@@ -293,8 +293,8 @@ final class ShizukuManager {
             try { request = new JSONObject(payloadJson == null ? "{}" : payloadJson); }
             catch (Throwable t) { return err("Request galat hai"); }
             request.put("cmd", command);
-            // Must be longer than BandProtocol's 7s modem-callback latch.
-            JSONObject reply = send(request, 10000, "apply".equals(command) || "unlock".equals(command));
+            // Must be longer than BandProtocol's 4s modem-callback latch.
+            JSONObject reply = send(request, 6000, "apply".equals(command) || "unlock".equals(command));
             return reply.toString();
         } catch (Throwable t) {
             return err(BandProtocol.rootMessage(t));

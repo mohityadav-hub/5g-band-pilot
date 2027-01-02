@@ -1,14 +1,57 @@
 package com.fiveg.bandpilot;
 
 import android.webkit.JavascriptInterface;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.json.JSONObject;
 
 /** JavaScript bridge exposed as window.Native inside the WebView. */
 final class NativeBridge {
     private final MainActivity activity;
+    // Shizuku/modem calls run off the WebView JS thread so band changes never freeze the UI.
+    private final ExecutorService exec = Executors.newSingleThreadExecutor();
 
     NativeBridge(MainActivity activity) {
         this.activity = activity;
+    }
+
+    private void deliver(String kind, String raw) {
+        try {
+            String script = "if (window.__bandPilotCb) window.__bandPilotCb("
+                    + JSONObject.quote(kind) + ", " + JSONObject.quote(raw == null ? "{}" : raw) + ");";
+            activity.evalJs(script);
+        } catch (Throwable ignored) {}
+    }
+
+    private String callSafe(String cmd, String payload) {
+        try { return activity.shizuku.callLock(cmd, payload); }
+        catch (Throwable t) { return "{\"ok\":false,\"error\":\"Shizuku helper error\"}"; }
+    }
+
+    @JavascriptInterface
+    public void applyLockAsync(String payloadJson) {
+        exec.execute(() -> deliver("apply", callSafe("apply", payloadJson)));
+    }
+
+    @JavascriptInterface
+    public void unlockAllAsync() {
+        exec.execute(() -> deliver("unlock", callSafe("unlock", "{}")));
+    }
+
+    @JavascriptInterface
+    public void setModeAsync(String mode) {
+        exec.execute(() -> {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("mode", mode == null ? "auto" : mode);
+                deliver("mode", callSafe("set_mode", o.toString()));
+            } catch (Throwable t) { deliver("mode", "{\"ok\":false}"); }
+        });
+    }
+
+    @JavascriptInterface
+    public void registerNetworkAsync(boolean on) {
+        exec.execute(() -> deliver("register", callSafe(on ? "register" : "register_auto", "{}")));
     }
 
     @JavascriptInterface
